@@ -559,7 +559,19 @@
       "subgenre": "Tribute",
       "url": "https://www.meteli.net/tapahtuma/louder-than-hell-bonebutton-plays-iron-maiden-kill-with-cover-plays-manowar",
       "priceText": "alk. 14 €",
-      "isFree": false
+      "isFree": false,
+      "priceEur": null,
+      "payment": "",
+      "ticketUrl": "https://www.meteli.net/tapahtuma/louder-than-hell-bonebutton-plays-iron-maiden-kill-with-cover-plays-manowar",
+      "eventUrl": "https://www.meteli.net/tapahtuma/louder-than-hell-bonebutton-plays-iron-maiden-kill-with-cover-plays-manowar",
+      "mapsUrl": null,
+      "stationKm": null,
+      "stationWalking": null,
+      "audienceTag": "K-18",
+      "shortDesc": "",
+      "tags": [],
+      "lat": null,
+      "lon": null
     },
     {
       "id": "meteli-we-jazz",
@@ -572,7 +584,19 @@
       "subgenre": "Jazz",
       "url": "https://www.meteli.net/tapahtuma/we-jazz-kahil-elzabar-isaiah-collier-oiro-pena-we-jazz-djt-friends",
       "priceText": "alk. 32,50 €",
-      "isFree": false
+      "isFree": false,
+      "priceEur": null,
+      "payment": "",
+      "ticketUrl": "https://www.meteli.net/tapahtuma/we-jazz-kahil-elzabar-isaiah-collier-oiro-pena-we-jazz-djt-friends",
+      "eventUrl": "https://www.meteli.net/tapahtuma/we-jazz-kahil-elzabar-isaiah-collier-oiro-pena-we-jazz-djt-friends",
+      "mapsUrl": null,
+      "stationKm": null,
+      "stationWalking": null,
+      "audienceTag": "K-18",
+      "shortDesc": "",
+      "tags": [],
+      "lat": null,
+      "lon": null
     },
     {
       "id": "meteli-hollywood-undead",
@@ -585,7 +609,19 @@
       "subgenre": "Rock",
       "url": "https://www.meteli.net/paikka/helsinginjaahalli",
       "priceText": "alk. 69-79 €",
-      "isFree": false
+      "isFree": false,
+      "priceEur": null,
+      "payment": "",
+      "ticketUrl": "https://www.meteli.net/paikka/helsinginjaahalli",
+      "eventUrl": "https://www.meteli.net/paikka/helsinginjaahalli",
+      "mapsUrl": null,
+      "stationKm": null,
+      "stationWalking": null,
+      "audienceTag": "K-18",
+      "shortDesc": "",
+      "tags": [],
+      "lat": null,
+      "lon": null
     }
   ]
 }
