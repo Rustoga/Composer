@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T09:30:00+02:00",
+  "generatedAt": "2026-11-30T09:34:50+02:00",
   "nextUpdateAt": "2026-11-26T19:00:00+02:00",
   "updateSchedule": [
     "06:00",
@@ -8,87 +8,6 @@
   "timezone": "Europe/Helsinki",
   "total": 23,
   "events": [
-    {
-      "id": "tb-club-analogia",
-      "title": "Club Analogia — Eduardo de la Calle, una & Justus Valtanen, Ojelma & Emma Valtonen",
-      "date": "2026-11-27T22:00:00+02:00",
-      "location": "Post Bar",
-      "street": "Kaikukatu 2",
-      "region": "Helsinki",
-      "lat": 60.1831931,
-      "lon": 24.9591026,
-      "mainGenre": "Techno",
-      "subgenre": "Techno / House",
-      "priceEur": 12.0,
-      "isFree": false,
-      "priceText": "from €12",
-      "payment": "Paid",
-      "ticketUrl": "https://technobeatscloud.com/en/events/event/club-analogia-eduardo-de-la-calle-una-justus-post-bar-2026-11-27",
-      "eventUrl": "https://technobeatscloud.com/en/events/event/club-analogia-eduardo-de-la-calle-una-justus-post-bar-2026-11-27",
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=60.1831931,24.9591026",
-      "audienceTag": "18+",
-      "shortDesc": "",
-      "tags": [
-        "Techno",
-        "Techno / House"
-      ],
-      "stationKm": 1.69,
-      "stationWalking": "20 min"
-    },
-    {
-      "id": "tb-loyalty-test",
-      "title": "LOYALTY TEST: Inox Traxx (OSTGUT TON, DE)",
-      "date": "2026-11-27T23:00:00+02:00",
-      "location": "Ääniwalli",
-      "street": "Pälkäneentie 13 B",
-      "region": "Helsinki",
-      "lat": 60.1952946,
-      "lon": 24.9497129,
-      "mainGenre": "Techno",
-      "subgenre": "Hard techno",
-      "priceEur": 10.0,
-      "isFree": false,
-      "priceText": "from €10",
-      "payment": "Paid",
-      "ticketUrl": "https://technobeatscloud.com/en/events/event/loyalty-test-inox-traxx-ostgut-ton-de-aaniwalli-2026-11-27",
-      "eventUrl": "https://technobeatscloud.com/en/events/event/loyalty-test-inox-traxx-ostgut-ton-de-aaniwalli-2026-11-27",
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=60.1952946,24.9497129",
-      "audienceTag": "18+",
-      "shortDesc": "",
-      "tags": [
-        "Techno",
-        "Hard techno"
-      ],
-      "stationKm": 2.76,
-      "stationWalking": "33 min"
-    },
-    {
-      "id": "tb-cluster-002",
-      "title": "CLUSTER 002",
-      "date": "2026-11-28T22:00:00+02:00",
-      "location": "Delgalleria Espa",
-      "street": "Unioninkatu 28B",
-      "region": "Helsinki",
-      "lat": 60.171,
-      "lon": 24.951,
-      "mainGenre": "Techno",
-      "subgenre": "Club techno",
-      "priceEur": 10.0,
-      "isFree": false,
-      "priceText": "from €10",
-      "payment": "Paid",
-      "ticketUrl": "https://technobeatscloud.com/en/events/event/cluster-002-delgalleria-espa-2026-11-28",
-      "eventUrl": "https://technobeatscloud.com/en/events/event/cluster-002-delgalleria-espa-2026-11-28",
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=60.171,24.951",
-      "audienceTag": "18+",
-      "shortDesc": "",
-      "tags": [
-        "Techno",
-        "Club techno"
-      ],
-      "stationKm": 0.53,
-      "stationWalking": "6 min"
-    },
     {
       "id": "tb-silly-season",
       "title": "Silly Season Climax 4 (BYOB)",
@@ -628,6 +547,45 @@
       ],
       "stationKm": 2.3,
       "stationWalking": "28 min"
+    },
+    {
+      "id": "meteli-louder-than-hell",
+      "title": "Louder Than Hell!: BoneButton plays Iron Maiden, Kill With Cover plays Manowar",
+      "date": "2026-12-11T20:30:00+02:00",
+      "location": "Bar Loose",
+      "street": "",
+      "region": "Helsinki",
+      "mainGenre": "Metal",
+      "subgenre": "Tribute",
+      "url": "https://www.meteli.net/tapahtuma/louder-than-hell-bonebutton-plays-iron-maiden-kill-with-cover-plays-manowar",
+      "priceText": "alk. 14 €",
+      "isFree": false
+    },
+    {
+      "id": "meteli-we-jazz",
+      "title": "We Jazz: Kahil El'Zabar & Isaiah Collier, Oiro Pena, We Jazz DJ:t & friends",
+      "date": "2026-12-12T18:00:00+02:00",
+      "location": "Ääniwalli",
+      "street": "",
+      "region": "Helsinki",
+      "mainGenre": "Jazz",
+      "subgenre": "Jazz",
+      "url": "https://www.meteli.net/tapahtuma/we-jazz-kahil-elzabar-isaiah-collier-oiro-pena-we-jazz-djt-friends",
+      "priceText": "alk. 32,50 €",
+      "isFree": false
+    },
+    {
+      "id": "meteli-hollywood-undead",
+      "title": "Hollywood Undead (USA)",
+      "date": "2027-02-11T19:00:00+02:00",
+      "location": "Helsingin Jäähalli",
+      "street": "",
+      "region": "Helsinki",
+      "mainGenre": "Rock",
+      "subgenre": "Rock",
+      "url": "https://www.meteli.net/paikka/helsinginjaahalli",
+      "priceText": "alk. 69-79 €",
+      "isFree": false
     }
   ]
 }
