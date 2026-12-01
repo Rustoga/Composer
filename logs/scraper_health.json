@@ -1,65 +1,64 @@
 {
-  "ok_sources": 3,
+  "ok_sources": 4,
   "total_sources": 6,
   "needs_attention": [
-    "myhelsinki_events",
     "finnkino_movies",
     "k_ruoka"
   ],
   "sources": {
     "resq_club": {
       "status": "ok",
-      "items_found": 14,
-      "latency_ms": 5388,
+      "items_found": 21,
+      "latency_ms": 5027,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-11-30T14:51:43.044509+02:00"
+      "checked_at": "2026-12-01T08:23:41.041110+02:00"
     },
     "myhelsinki_events": {
-      "status": "error",
+      "status": "empty",
       "items_found": 0,
-      "latency_ms": 1390,
-      "http_status": null,
-      "error_reason": "name 'reg' is not defined",
-      "consecutive_failures": 14,
-      "checked_at": "2026-11-30T14:51:44.435215+02:00"
+      "latency_ms": 652,
+      "http_status": 200,
+      "error_reason": null,
+      "consecutive_failures": 0,
+      "checked_at": "2026-12-01T08:23:41.697888+02:00"
     },
     "finnkino_movies": {
       "status": "blocked",
       "items_found": 0,
-      "latency_ms": 2436,
+      "latency_ms": 2428,
       "http_status": 403,
       "error_reason": "HTTP 403",
-      "consecutive_failures": 53,
-      "checked_at": "2026-11-30T14:51:46.872170+02:00"
+      "consecutive_failures": 55,
+      "checked_at": "2026-12-01T08:23:44.127599+02:00"
     },
     "k_ruoka": {
       "status": "blocked",
       "items_found": 0,
-      "latency_ms": 2438,
+      "latency_ms": 2614,
       "http_status": 403,
       "error_reason": "HTTP 403",
-      "consecutive_failures": 8,
-      "checked_at": "2026-11-30T14:51:49.311145+02:00"
+      "consecutive_failures": 10,
+      "checked_at": "2026-12-01T08:23:46.742264+02:00"
     },
     "lidl": {
       "status": "empty",
       "items_found": 0,
-      "latency_ms": 4823,
+      "latency_ms": 3856,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-11-30T14:51:54.135596+02:00"
+      "checked_at": "2026-12-01T08:23:50.598959+02:00"
     },
     "s_group": {
-      "status": "ok",
-      "items_found": 2,
-      "latency_ms": 2794,
+      "status": "empty",
+      "items_found": 0,
+      "latency_ms": 2879,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-11-30T14:52:00.711838+02:00"
+      "checked_at": "2026-12-01T08:23:56.908964+02:00"
     }
   }
 }
