@@ -8,57 +8,57 @@
   "sources": {
     "resq_club": {
       "status": "ok",
-      "items_found": 12,
-      "latency_ms": 5321,
+      "items_found": 11,
+      "latency_ms": 5133,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-02T15:31:06.187404+02:00"
+      "checked_at": "2026-12-03T19:45:40.394473+02:00"
     },
     "myhelsinki_events": {
       "status": "empty",
       "items_found": 0,
-      "latency_ms": 833,
+      "latency_ms": 731,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-02T15:31:07.024820+02:00"
+      "checked_at": "2026-12-03T19:45:41.130488+02:00"
     },
     "finnkino_movies": {
       "status": "blocked",
       "items_found": 0,
-      "latency_ms": 2458,
+      "latency_ms": 2486,
       "http_status": 403,
       "error_reason": "HTTP 403",
-      "consecutive_failures": 57,
-      "checked_at": "2026-12-02T15:31:09.484122+02:00"
+      "consecutive_failures": 59,
+      "checked_at": "2026-12-03T19:45:43.617976+02:00"
     },
     "k_ruoka": {
       "status": "blocked",
       "items_found": 0,
-      "latency_ms": 2452,
+      "latency_ms": 2438,
       "http_status": 403,
       "error_reason": "HTTP 403",
-      "consecutive_failures": 12,
-      "checked_at": "2026-12-02T15:31:11.936518+02:00"
+      "consecutive_failures": 14,
+      "checked_at": "2026-12-03T19:45:46.056831+02:00"
     },
     "lidl": {
       "status": "empty",
       "items_found": 0,
-      "latency_ms": 4118,
+      "latency_ms": 4309,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-02T15:31:16.055470+02:00"
+      "checked_at": "2026-12-03T19:45:50.366857+02:00"
     },
     "s_group": {
       "status": "ok",
       "items_found": 1,
-      "latency_ms": 2812,
+      "latency_ms": 2771,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-02T15:31:22.368801+02:00"
+      "checked_at": "2026-12-03T19:45:56.549018+02:00"
     }
   }
 }
