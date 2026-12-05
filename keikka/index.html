@@ -386,7 +386,10 @@
 
     function filteredEvents(events) {
       const q = normalize(searchTerm)
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
       return (events || []).filter((e) => {
+        if (e.date && new Date(e.date) < today) return false
         if (regionFilter !== 'ALL' && e.region !== regionFilter) return false
         if (genreFilter !== 'ALL' && e.mainGenre !== genreFilter) return false
         if (!q) return true
@@ -484,27 +487,27 @@
       const btn = document.getElementById('refreshNow')
       if (btn) btn.disabled = true
       try {
-        const res = await fetch('./keikka.json', { cache: 'no-store' })
-        const data = await res.json()
-        if (data && Array.isArray(data.events) && data.events.length) {
-          snapshot = data
-        } else { throw new Error('empty') }
-      } catch (err) {
+        let data = null
         try {
+          const res = await fetch('./keikka.json', { cache: 'no-store' })
+          data = await res.json()
+          if (!(data && Array.isArray(data.events) && data.events.length)) throw new Error('empty')
+        } catch (err) {
           const emb = document.getElementById('embeddedKeikka')
-          const data = JSON.parse(emb.textContent)
-          snapshot = Array.isArray(data) ? { events: data } : data
-        } catch (e) {
-          snapshot = { events: [] }
+          data = JSON.parse(emb.textContent)
         }
+        snapshot = Array.isArray(data) ? { events: data } : data
+        snapshot.events = Array.isArray(snapshot.events) ? snapshot.events : []
+        const last = snapshot.generatedAt ? new Date(snapshot.generatedAt) : null
+        document.getElementById('lastUpdate').textContent = last && !Number.isNaN(last) ? last.toLocaleString('fi-FI') : '-'
+        render()
+      } catch (e) {
+        snapshot = { events: [] }
+        document.getElementById('sections').innerHTML = '<div class="empty">Keikkojen lataus epäonnistui.</div>'
+      } finally {
+        refreshing = false
+        if (btn) btn.disabled = false
       }
-      snapshot.events = Array.isArray(snapshot.events) ? snapshot.events : []
-      const last = snapshot.generatedAt ? new Date(snapshot.generatedAt) : null
-      document.getElementById('lastUpdate').textContent = last && !Number.isNaN(last) ? last.toLocaleString('fi-FI') : '-'
-      render()
-    } finally {
-      refreshing = false
-      if (btn) btn.disabled = false
     }
 
     document.getElementById('search').addEventListener('input', (e) => {
