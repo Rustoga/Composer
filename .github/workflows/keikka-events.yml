@@ -1,0 +1,47 @@
+name: Update Keikka events
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    # 06:00 and 19:00 Finnish time (EET = UTC+2 in winter: 04:00 / 17:00 UTC)
+    - cron: "0 4,17 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keikka-events
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch keikka events
+        run: node scripts/fetch-keikka-events.mjs
+
+      - name: Commit updated events (if changed)
+        run: |
+          if git diff --quiet -- keikka/keikka.json; then
+            echo "No changes."
+            exit 0
+          fi
+          git add keikka/keikka.json
+          git commit -m "chore(keikka): update gigs snapshot"
+          git push
