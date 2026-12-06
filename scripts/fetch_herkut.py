@@ -272,86 +272,89 @@ def fetch_myhelsinki_events(monitor: SourceHealthMonitor, now_hel: datetime) -> 
     url = url_of("api.hel.fi", "/linkedevents/v1/event/")
     items: List[Dict[str, Any]] = []
     try:
-        resp = requests.get(
-            url,
-            params={"start": now_hel.strftime("%Y-%m-%d"), "end": (now_hel + timedelta(days=7)).strftime("%Y-%m-%d"), "include": "location", "page_size": 60},
-            headers=HEADERS,
-            timeout=15,
-            verify=certifi.where(),
-        )
+        next_url = f"{url}?start={now_hel.strftime('%Y-%m-%d')}&end={(now_hel + timedelta(days=7)).strftime('%Y-%m-%d')}&include=location&page_size=200"
+        pages = 0
+        while next_url and pages < 10:
+            pages += 1
+            resp = requests.get(
+                next_url,
+                headers=HEADERS,
+                timeout=15,
+                verify=certifi.where(),
+            )
+            if resp.status_code != 200:
+                monitor.record("myhelsinki_events", "blocked" if resp.status_code in (403, 429) else "error", 0, latency, resp.status_code, f"HTTP {resp.status_code}")
+                return []
+            data = resp.json()
+            for ev in data.get("data", []):
+                title = ((ev.get("name") or {}).get("fi") or (ev.get("name") or {}).get("en") or "").strip()
+                desc = ((ev.get("short_description") or {}).get("fi") or "").strip()
+                if not title:
+                    continue
+                blob = f"{title} {desc}".lower()
+                if any(w in blob for w in EXCLUDE_KEYWORDS) and not (("banaanileipä" in blob) or ("rusinaleipä" in blob)):
+                    continue
+                cat = classify_category(title)
+                if cat is None:
+                    continue
+                offers = ev.get("offers") or []
+                p_eur: Optional[float] = 0.0 if any(o.get("is_free") for o in offers) else None
+                if p_eur is None:
+                    for o in offers:
+                        ptxt = (o.get("price") or {}).get("fi") or (o.get("price") or {}).get("en") or ""
+                        m = re.search(r"(\d+(?:[.,]\d{1,2})?)\s*€", ptxt)
+                        if m and float(m.group(1).replace(",", ".")) <= 7.0:
+                            p_eur = float(m.group(1).replace(",", "."))
+                            break
+                if p_eur is None or p_eur > 7.0:
+                    continue
+                normal = extract_normal_price(blob) or benchmark_for(cat, p_eur, None)
+                discount = round((1 - p_eur / normal) * 100) if normal and normal > p_eur else 0
+                tier = deal_tier(p_eur, discount)
+                if not is_good_deal(cat, p_eur, None, discount):
+                    continue
+                loc = ev.get("location") if isinstance(ev.get("location"), dict) else {}
+                vname = ((loc.get("name") or {}).get("fi") or "Helsinki").strip()
+                addr = ((loc.get("street_address") or {}).get("fi") or "Helsinki").strip()
+                coords = (loc.get("position") or {}).get("coordinates") or [24.9384, 60.1699]
+                try:
+                    lon, lat = float(coords[0]), float(coords[1])
+                except (TypeError, ValueError, IndexError):
+                    lon, lat = 24.9384, 60.1699
+                if not is_valid_finland_coords(lat, lon):
+                    lat, lon = 60.1699, 24.9384
+                end_s = (ev.get("end_time") or ev.get("start_time") or now_hel.isoformat())[:10]
+                reg = infer_region(f"{vname} {addr} {title} {desc}")
+                durl = url_of("tapahtumat.hel.fi", f"/fi/tapahtumat/{ev.get('id', '')}")
+                items.append({
+                    "id": make_id("hel", title, vname),
+                    "title": title,
+                    "store_name": vname,
+                    "mall_name": "",
+                    "address": addr,
+                    "region": reg,
+                    "category": cat,
+                    "price_eur": round(p_eur, 2),
+                    "normal_price_eur": round(normal, 2) if normal else None,
+                    "discount_pct": discount,
+                    "deal_tier": tier,
+                    "price_kg": None,
+                    "price_display": "Vapaa pääsy (0 €)" if p_eur == 0 else f"{p_eur:.2f}".replace(".", ",") + " €",
+                    "valid_from": now_hel.strftime("%Y-%m-%d"),
+                    "valid_until": end_s,
+                    "custom_time_label": f"Voimassa {end_s} asti",
+                    "lat": lat,
+                    "lon": lon,
+                    "source_type": "live_verified",
+                    "source_name": "MyHelsinki Linked Events",
+                    "deal_url": durl,
+                    "store_offers_url": durl,
+                    "maps_url": url_of("www.google.com", f"/maps/search/?api=1&query={lat},{lon}"),
+                    "verified_at": now_hel.isoformat(),
+                })
+            next_url = data.get("meta", {}).get("next") or None
         latency = int((time.monotonic() - t0) * 1000)
-        if resp.status_code != 200:
-            monitor.record("myhelsinki_events", "blocked" if resp.status_code in (403, 429) else "error", 0, latency, resp.status_code, f"HTTP {resp.status_code}")
-            return []
-        for ev in resp.json().get("data", []):
-            title = ((ev.get("name") or {}).get("fi") or (ev.get("name") or {}).get("en") or "").strip()
-            desc = ((ev.get("short_description") or {}).get("fi") or "").strip()
-            if not title:
-                continue
-            blob = f"{title} {desc}".lower()
-            if any(w in blob for w in EXCLUDE_KEYWORDS) and not (("banaanileipä" in blob) or ("rusinaleipä" in blob)):
-                # still allow if title itself has treat? exclude wins
-                pass
-            if any(w in blob for w in EXCLUDE_KEYWORDS) and not (("banaanileipä" in blob) or ("rusinaleipä" in blob)):
-                continue
-            cat = classify_category(title)
-            if cat is None:
-                continue
-            offers = ev.get("offers") or []
-            p_eur: Optional[float] = 0.0 if any(o.get("is_free") for o in offers) else None
-            if p_eur is None:
-                for o in offers:
-                    ptxt = (o.get("price") or {}).get("fi") or (o.get("price") or {}).get("en") or ""
-                    m = re.search(r"(\d+(?:[.,]\d{1,2})?)\s*€", ptxt)
-                    if m and float(m.group(1).replace(",", ".")) <= 7.0:
-                        p_eur = float(m.group(1).replace(",", "."))
-                        break
-            if p_eur is None or p_eur > 7.0:
-                continue
-            normal = extract_normal_price(blob) or benchmark_for(cat, p_eur, None)
-            discount = round((1 - p_eur / normal) * 100) if normal and normal > p_eur else 0
-            tier = deal_tier(p_eur, discount)
-            if not is_good_deal(cat, p_eur, None, discount):
-                continue
-            loc = ev.get("location") if isinstance(ev.get("location"), dict) else {}
-            vname = ((loc.get("name") or {}).get("fi") or "Helsinki").strip()
-            addr = ((loc.get("street_address") or {}).get("fi") or "Helsinki").strip()
-            coords = (loc.get("position") or {}).get("coordinates") or [24.9384, 60.1699]
-            try:
-                lon, lat = float(coords[0]), float(coords[1])
-            except (TypeError, ValueError, IndexError):
-                lon, lat = 24.9384, 60.1699
-            if not is_valid_finland_coords(lat, lon):
-                lat, lon = 60.1699, 24.9384
-            end_s = (ev.get("end_time") or ev.get("start_time") or now_hel.isoformat())[:10]
-            durl = url_of("tapahtumat.hel.fi", f"/fi/tapahtumat/{ev.get('id', '')}")
-            items.append({
-                "id": make_id("hel", title, vname),
-                "title": title,
-                "store_name": vname,
-                "mall_name": "",
-                "address": addr,
-                "region": reg,
-                "category": cat,
-                "price_eur": round(p_eur, 2),
-                "normal_price_eur": round(normal, 2) if normal else None,
-                "discount_pct": discount,
-                "deal_tier": tier,
-                "price_kg": None,
-                "price_display": "Vapaa pääsy (0 €)" if p_eur == 0 else f"{p_eur:.2f}".replace(".", ",") + " €",
-                "valid_from": now_hel.strftime("%Y-%m-%d"),
-                "valid_until": end_s,
-                "custom_time_label": f"Voimassa {end_s} asti",
-                "lat": lat,
-                "lon": lon,
-                "source_type": "live_verified",
-                "source_name": "MyHelsinki Linked Events",
-                "deal_url": durl,
-                "store_offers_url": durl,
-                "maps_url": url_of("www.google.com", f"/maps/search/?api=1&query={lat},{lon}"),
-                "verified_at": now_hel.isoformat(),
-            })
-        monitor.record("myhelsinki_events", "ok" if items else "empty", len(items), latency, resp.status_code)
+        monitor.record("myhelsinki_events", "ok" if items else "empty", len(items), latency, 200)
     except Exception as exc:
         monitor.record("myhelsinki_events", "error", 0, int((time.monotonic() - t0) * 1000), None, str(exc)[:180])
     return items
