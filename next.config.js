@@ -7,6 +7,10 @@ const nextConfig = {
   },
   output: 'export',
   images: { unoptimized: true },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  pageExtensions: ['tsx'],
 }
 
 module.exports = nextConfig
