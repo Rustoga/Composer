@@ -1,0 +1,215 @@
+.container {
+  min-height: 100vh;
+  background: #000;
+  color: #f2f2f2;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  width: 100%;
+  max-width: 520px;
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+}
+
+.title {
+  margin: 0 0 24px;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-align: center;
+}
+
+.section {
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #262626;
+}
+
+.section:last-of-type {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9a9a9a;
+}
+
+.statusGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.stat {
+  background: #050505;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: #9a9a9a;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.statValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.button {
+  width: 100%;
+  padding: 16px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff, #e0e0e0);
+  color: #000;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: 0 4px 16px rgba(255,255,255,0.3);
+}
+
+.button:hover:not(.buttonDisabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(255,255,255,0.4);
+}
+
+.button:active:not(.buttonDisabled) {
+  transform: translateY(0);
+}
+
+.buttonDisabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid #262626;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.workflowCard {
+  background: #050505;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.workflowRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+.workflowRow:last-of-type {
+  border-bottom: none;
+}
+
+.workflowLabel {
+  font-size: 13px;
+  color: #9a9a9a;
+}
+
+.workflowValue {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #1a1a1a;
+  border: 1px solid #404040;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.15s;
+}
+
+.link:hover {
+  border-color: #fff;
+  background: #2a2a2a;
+}
+
+.info {
+  font-size: 13px;
+  color: #9a9a9a;
+  line-height: 1.6;
+}
+
+.info code {
+  background: #1a1a1a;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #fbbf24;
+}
+
+.footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #262626;
+  text-align: center;
+}
+
+.backLink {
+  color: #9a9a9a;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.15s;
+}
+
+.backLink:hover {
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+  .statusGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat {
+    padding: 12px;
+  }
+  .statValue {
+    font-size: 18px;
+  }
+}
