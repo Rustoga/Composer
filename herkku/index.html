@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Herkut – makeiset, leipomot &amp; leffapäivät | Lokki</title>
+  <style>
+    :root { --bg:linear-gradient(160deg,#2a1a2e 0%,#120a18 100%); --card:#FFFFFF; --border:#F3D5E1; --text:#1F1624; --muted:#5C4B66; --strawberry:#D90452; --plum:#4A0E4E; --purple:#6D28D9; --amber:#B45309; --teal:#0F766E; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .container { max-width:1120px; margin:0 auto; padding:20px 16px 48px; }
+    .top-nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+    .nav-pill { text-decoration:none; padding:7px 14px; border-radius:999px; font-weight:600; font-size:0.92rem; background:#fff; color:var(--text); border:1px solid var(--border); }
+    .nav-pill.active { background:var(--strawberry); color:#fff; border-color:var(--strawberry); }
+    h1 { margin:0 0 8px; font-size:1.9rem; color:var(--strawberry); }
+    .subtitle { margin:0 0 18px; color:var(--muted); font-size:0.96rem; }
+    .controls-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+    .search-input { flex:1 1 260px; padding:9px 14px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:0.95rem; color:var(--text); }
+    .region-select { padding:9px 14px; border-radius:999px; border:1px solid var(--border); background:#fff; font-weight:600; color:var(--text); }
+    .view-toggle-group { display:inline-flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .pill-btn { cursor:pointer; padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--text); font-weight:600; font-size:0.88rem; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+    .pill-btn.active { background:var(--strawberry); color:#fff; border-color:var(--strawberry); }
+    .pill-btn.primary { background:var(--plum); color:#fff; border-color:var(--plum); }
+    .status-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:14px 0 18px; font-size:0.88rem; }
+    .stat-chip { background:#fff; border:1px solid var(--border); padding:5px 12px; border-radius:999px; }
+    .stat-chip strong { color:var(--plum); }
+    .health-chip { cursor:pointer; background:#ECFDF5; border:1px solid #6EE7B7; color:#065F46; font-weight:600; }
+    .health-chip.warn { background:#FEF3C7; border-color:#FCD34D; color:#92400E; }
+    .health-panel { display:none; background:#fff; border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:16px; font-size:0.86rem; }
+    .health-panel.open { display:block; }
+    .health-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:8px; }
+    .health-item { padding:8px 10px; border-radius:10px; background:#FAF5F8; border:1px solid var(--border); }
+    .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px; }
+    .deal-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; box-shadow:0 2px 8px rgba(74,14,78,0.04); }
+    .deal-card.foil-card { position:relative; overflow:hidden; border:2px solid transparent; background:linear-gradient(var(--card),var(--card)) padding-box, linear-gradient(120deg,#ff0080,#ff8c00,#ffd700,#00ff80,#00c3ff,#8a2be2) border-box; box-shadow:0 4px 18px rgba(138,43,226,0.25); }
+    .deal-card.foil-card::before { content:""; position:absolute; inset:-40%; background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,0.45) 50%,transparent 65%); animation:foilShimmer 2.8s linear infinite; pointer-events:none; z-index:0; }
+    .deal-card.foil-card > * { position:relative; z-index:1; }
+    @keyframes foilShimmer { 0%{transform:translateX(-100%) rotate(20deg);} 100%{transform:translateX(100%) rotate(20deg);} }
+    .foil-badge { background:linear-gradient(120deg,#ff0080,#ffd700,#00c3ff); color:#fff; font-weight:800; font-size:0.76rem; padding:3px 9px; border-radius:999px; }
+    .deal-card.epic-card { position:relative; overflow:hidden; transform-style:preserve-3d; transition:transform .15s ease, box-shadow .15s ease; background:linear-gradient(120deg,#f8f8f8,#e8e8e8,#f8f8f8); background-size:200% 200%; animation:metalShift 3s ease infinite; }
+    @keyframes metalShift { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+    .deal-card.epic-card.active { transform: perspective(700px) rotateY(var(--rx,0deg)) rotateX(var(--ry,0deg)); box-shadow:0 18px 40px rgba(0,0,0,0.28); }
+    .deal-card.epic-card::before { content:""; position:absolute; inset:0; background:radial-gradient(farthest-corner circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 55%); pointer-events:none; mix-blend-mode:soft-light; z-index:0; }
+    .deal-card.epic-card::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.35) 40%, rgba(255,215,0,0.45) 50%, rgba(255,255,255,0.35) 60%, transparent 75%); background-size:200% 200%; background-position:var(--mx,50%) var(--my,50%); mix-blend-mode:color-dodge; opacity:0; transition:opacity .2s; pointer-events:none; z-index:0; }
+    .deal-card.epic-card.active::after { opacity:1; }
+    .deal-card.epic-card > * { position:relative; z-index:1; }
+    .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .deal-title { margin:0; font-size:1.04rem; font-weight:700; color:var(--text); }
+    .price-pill { background:var(--plum); color:#FFFFFF; font-weight:700; font-size:0.96rem; padding:5px 11px; border-radius:999px; white-space:nowrap; flex-shrink:0; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .cat-badge { color:#FFFFFF; font-weight:700; font-size:0.78rem; padding:3px 10px; border-radius:999px; }
+    .cat-elokuva { background:var(--purple); }
+    .cat-irtokarkit { background:#BE185D; }
+    .cat-leipomo { background:var(--amber); }
+    .cat-makeiset { background:var(--teal); }
+    .source-tag { background:#F3E8FF; color:#4C1D95; font-weight:600; font-size:0.76rem; padding:3px 9px; border-radius:999px; }
+    .meta-line { font-size:0.88rem; color:var(--muted); }
+    .card-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+    .action-link { text-decoration:none; font-size:0.84rem; font-weight:700; padding:6px 12px; border-radius:999px; border:1px solid var(--border); color:var(--plum); background:#FFF5F9; }
+    .action-link.verify { background:var(--strawberry); color:#fff; border-color:var(--strawberry); }
+    .table-wrap { overflow-x:auto; background:#fff; border:1px solid var(--border); border-radius:16px; }
+    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    th, td { padding:11px 12px; text-align:left; border-bottom:1px solid var(--border); }
+    th { background:#FFF0F6; color:var(--plum); font-weight:700; }
+    .empty-box { background:#fff; border:1px solid var(--border); border-radius:16px; padding:24px; text-align:center; color:var(--muted); }
+    .footer-note { margin-top:24px; padding:14px 16px; border-radius:12px; background:#fff; border:1px solid var(--border); font-size:0.86rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="Päävalikko">
+      <a class="nav-pill" href="/lokki">🕊️ Tapahtumat</a>
+      <a class="nav-pill" href="/sauna">♨ Saunat</a>
+      <a class="nav-pill active" href="/herkku">🍬 Herkut &amp; Leffat</a>
+      <a class="nav-pill" href="/keikka">🎸 Keikat</a>
+      <a class="nav-pill" href="/rustoga">🎧 Rustoga</a>
+    </nav>
+    <h1>🍬 Herkut Helsingissä</h1>
+    <p class="subtitle">Vahvistettuja herkku-, leipomo- ja leffatarjouksia (≤ 7 €) Helsingissä, Lauttasaaressa, Espoossa ja Vantaalla. Lähteinä ResQ Club, MyHelsinki Linked Events, K-Ruoka, Lidl ja S-ryhmä (päivitys klo 06:00 ja 19:00).</p>
+    <div class="controls-row">
+      <input id="searchInput" class="search-input" type="search" placeholder="Etsi herkkua, paikkaa tai kauppakeskusta..." />
+      <select id="regionSelect" class="region-select" aria-label="Alue">
+        <option value="all">Kaikki alueet</option>
+        <option value="Helsinki">Helsinki</option>
+        <option value="Espoo">Espoo</option>
+        <option value="Vantaa">Vantaa</option>
+      </select>
+      <div class="view-toggle-group">
+        <button id="refreshBtn" class="pill-btn primary" type="button">Päivitä</button>
+        <button id="cardViewBtn" class="pill-btn active" type="button">🎴 Korttinäkymä</button>
+        <button id="tableViewBtn" class="pill-btn" type="button">📋 Taulukkonäkymä</button>
+      </div>
+    </div>
+    <div class="controls-row" id="categoryRow">
+      <button class="pill-btn active" data-cat="all" type="button">Kaikki</button>
+      <button class="pill-btn" data-cat="irtokarkit" type="button">🍬 Irtokarkit</button>
+      <button class="pill-btn" data-cat="pizza" type="button">🍕 Pizza</button>
+      <button class="pill-btn" data-cat="leipomo" type="button">🥐 Leipomo &amp; Kahvila</button>
+      <button class="pill-btn" data-cat="mall" type="button">🏬 Kauppakeskus</button>
+      <button class="pill-btn" data-cat="elokuva" type="button">🎟️ Leffapäivät (≤ 7 €)</button>
+      <button class="pill-btn" data-cat="cheap" type="button">💶 Superhalvat (≤ 6 €/kg tai ≤ 5 €)</button>
+    </div>
+    <div class="controls-row">
+      <span style="font-weight:600;font-size:0.9rem;">Etäisyys kohteesta:</span>
+      <button class="pill-btn active" data-origin="station" type="button">🚆 Rautatieasema</button>
+      <button class="pill-btn" data-origin="lauttis" type="button">🏝️ Lauttis</button>
+      <button class="pill-btn" data-origin="gps" type="button">📍 Oma sijainti (GPS)</button>
+      <button id="sortBtn" class="pill-btn" type="button">↕️ Järjestä: Lähin ensin</button>
+    </div>
+    <div class="status-bar">
+      <span class="stat-chip">Yhteensä: <strong id="totalCount">…</strong></span>
+      <span class="stat-chip">Päivitetty: <strong id="updatedAt">-</strong></span>
+      <span class="stat-chip">Seuraava päivitys: <strong id="nextUpdateAt">-</strong> (06:00 / 19:00)</span>
+      <span class="stat-chip">Countdown: <strong id="countdown">-</strong></span>
+      <button id="healthToggleBtn" class="stat-chip health-chip" type="button">🔍 Lähteiden tila: -</button>
+      <span id="loadError" style="color:#B91C1C;font-weight:700;"></span>
+    </div>
+    <div id="healthPanel" class="health-panel">
+      <strong>Automaattinen lähdediagnostiikka (viimeisin ajo)</strong>
+      <div id="healthGrid" class="health-grid"></div>
+    </div>
+    <div id="resultsContainer"><div class="empty-box">Ladataan vahvistettuja tarjouksia…</div></div>
+    <div class="footer-note"><strong>Hintoja ja saatavuutta voi vaihtua – tarkista aina tarjous suorasta lähdelinkistä ennen käyntiä.</strong> Näytämme vain tänään tai tulevaisuudessa voimassa olevat vahvistetut tarjoukset. Kävelyaika lasketaan nopeudella 80 m/min.</div>
+  </div>
+  <script>
+    const ORIGINS = { station:{label:"Rautatieasema",short:"asemalta",lat:60.1719,lon:24.9414}, lauttis:{label:"Lauttis",short:"Lauttiksesta",lat:60.1589,lon:24.8825}, gps:{label:"Oma sijainti",short:"sinusta",lat:null,lon:null} };
+    const state = { treats:[], diagnostics:null, region:"all", category:"all", search:"", origin:"station", sortMode:"distance", viewMode:"cards" };
+    function haversineKm(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z));}
+    function getHelsinkiTodayStr(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Helsinki"}).format(new Date());}
+    function computeNextHelsinkiUpdate(){const n=new Date(),p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Helsinki",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(n).reduce((a,x)=>(a[x.type]=x.value,a),{}),h=Number(p.hour),lbl=h<6?"06:00":(h<19?"19:00":"06:00 (huomenna)"),tz=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Helsinki",timeZoneName:"shortOffset"}).formatToParts(n).find(x=>x.type==="timeZoneName")?.value||"GMT+2",m=tz.match(/GMT([+-]\d+)/),oh=m?parseInt(m[1],10):2,s=oh>=0?"+":"-",pad=String(Math.abs(oh)).padStart(2,"0");let c=new Date(`${p.year}-${p.month}-${p.day}T${h<6?"06:00:00":"19:00:00"}${s}${pad}:00`);if(h>=19)c=new Date(c.getTime()+11*3600*1000);return{dateObj:c,label:lbl};}
+    function formatFinnishValidity(item){if(item.custom_time_label)return`📅 ${item.custom_time_label}`;const t=getHelsinkiTodayStr(),u=item.valid_until;if(!u)return"🗓️ Voimassa nyt";const diff=Math.round((new Date(`${u}T00:00:00Z`)-new Date(`${t}T00:00:00Z`))/86400000),d=new Date(`${u}T12:00:00Z`),wd=new Intl.DateTimeFormat("fi-FI",{weekday:"short",timeZone:"UTC"}).format(d),dm=`${d.getUTCDate()}.${d.getUTCMonth()+1}.`;if(item.valid_from===u){const tp=item.event_time?` klo ${item.event_time}`:"";return diff===0?`📅 Tänään ${wd} ${dm}${tp}`:`📅 ${wd.charAt(0).toUpperCase()+wd.slice(1)} ${dm}${tp}`;}if(diff===0)return`🔥 Viimeinen päivä! (tänään ${dm} asti)`;return`🗓️ Voimassa ${wd} ${dm} asti (vielä ${diff} pv)`;}
+    function categoryMeta(c){if(c==="elokuva"||c==="leffa")return{label:"🎟️ Elokuva",cls:"cat-elokuva"};if(c==="irtokarkki"||c==="irtokarkit")return{label:"🍬 Irtokarkit",cls:"cat-irtokarkit"};if(c==="leipomo")return{label:"🥐 Leipomo & Kahvila",cls:"cat-leipomo"};if(c==="pizza")return{label:"🍕 Pizza & Herkut",cls:"cat-makeiset"};if(c==="suklaa")return{label:"🍫 Suklaa & Keksit",cls:"cat-makeiset"};if(c==="jäätelö")return{label:"🍦 Jäätelö",cls:"cat-makeiset"};if(c==="energy")return{label:"⚡ Energiajuomat",cls:"cat-makeiset"};return{label:"🍫 Makeiset & Herkut",cls:"cat-makeiset"};}
+    function getActiveOrigin(){const o=ORIGINS[state.origin];return(state.origin==="gps"&&(o.lat===null||o.lon===null))?ORIGINS.station:o;}
+    function renderDiagnostics(){const d=state.diagnostics,b=document.getElementById("healthToggleBtn"),g=document.getElementById("healthGrid");if(!d||!d.sources){b.textContent="🔍 Lähteiden tila: ei dataa";return;}const ok=d.ok_sources??0,tot=d.total_sources??0;b.textContent=`🔍 Lähteiden tila: ${ok}/${tot} OK`;b.classList.toggle("warn",ok<tot);g.innerHTML=Object.entries(d.sources).map(([k,i])=>`<div class="health-item"><div><strong>${i.status==="ok"?"✅":(i.status==="empty"?"🟡":"⚠️")} ${k}</strong></div><div>Tila: ${i.status} (${i.items_found} kpl, ${i.latency_ms} ms)</div>${i.error_reason?`<div style="color:#B91C1C;">${i.error_reason}</div>`:""}</div>`).join("");}
+    function render(){const t=getHelsinkiTodayStr(),o=getActiveOrigin(),q=state.search.trim().toLowerCase();let f=state.treats.filter(i=>{if(i.valid_until&&i.valid_until<t)return false;if(state.region!=="all"&&i.region!==state.region)return false;if(state.category==="mall"&&!i.mall_name)return false;if(state.category==="cheap"){if(!(i.price_kg!==null&&i.price_kg<=6.0)&&!(i.price_eur!==null&&i.price_eur<=5.0))return false;}else if(!["all","mall"].includes(state.category)&&i.category!==state.category)return false;if(q&&!`${i.title} ${i.store_name} ${i.mall_name||""} ${i.address||""}`.toLowerCase().includes(q))return false;return true;}).map(i=>{const km=haversineKm(o.lat,o.lon,i.lat,i.lon);return{...i,_km:km,_mins:Math.max(1,Math.round(km*1000/80))};});f.sort((a,b)=>state.sortMode==="distance"?a._km-b._km:(a.price_kg??a.price_eur??999)-(b.price_kg??b.price_eur??999));document.getElementById("totalCount").textContent=String(f.length);const c=document.getElementById("resultsContainer");if(!f.length){c.innerHTML=`<div class="empty-box">Ei vahvistettuja tarjouksia valituilla suodattimilla juuri nyt — tarkistetaan seuraavaksi klo 06:00 / 19:00.</div>`;return;}if(state.viewMode==="cards"){c.innerHTML=`<div class="cards-grid">${f.map(i=>{const cat=categoryMeta(i.category),ds=i._km<1?`${Math.round(i._km*1000)} m`:`${i._km.toFixed(1)} km`,foil=/irtokark|suklaa|energy|energiajuoma|red bull|battery|monster|burn/.test(`${i.title} ${i.category}`.toLowerCase())||i.deal_tier==='huippudiili';const dealBadge=i.deal_tier==='huippudiili'?`<span class="foil-badge">🔥 Huippudiili (-${i.discount_pct||0}%)</span>`:(i.discount_pct>0?`<span class="source-tag">💸 -${i.discount_pct}% (norm. ${(i.normal_price_eur||0).toFixed(2)} €)</span>`:'');const epic=i.deal_tier==='huippudiili';return`<article class="deal-card ${foil?'foil-card':''} ${epic?'epic-card':''}"><div><div class="card-top"><h2 class="deal-title">${i.title}</h2><span class="price-pill">${i.price_display}</span></div><div class="badge-row" style="margin-top:8px;"><span class="cat-badge ${cat.cls}">${cat.label}</span>${dealBadge}<span class="source-tag">✅ ${i.source_name}</span></div></div><div class="meta-line"><div>📍 ${i.store_name}${i.address?` (${i.address})`:""}</div><div>🚶 ${o.label}: <strong>${ds} · ${i._mins} min</strong></div><div>${formatFinnishValidity(i)}</div></div><div class="card-actions"><a class="action-link verify" href="${i.deal_url}" target="_blank" rel="noopener noreferrer">Tarkista tarjous ↗</a><a class="action-link" href="${i.maps_url}" target="_blank" rel="noopener noreferrer">📍 Kartta</a></div></article>`;}).join("")}</div>`;}else{c.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Herkku / Tarjous</th><th>Paikka</th><th>Etäisyys (${o.short})</th><th>Kävelyaika</th><th>Hinta</th><th>Voimassa</th><th>Vahvistus</th></tr></thead><tbody>${f.map(i=>`<tr><td><strong>${i.title}</strong></td><td>${i.store_name}</td><td>${i._km<1?`${Math.round(i._km*1000)} m`:`${i._km.toFixed(1)} km`}</td><td>${i._mins} min</td><td><span class="price-pill">${i.price_display}</span>${i.discount_pct>0?`<div style="font-size:0.75rem;margin-top:2px;">${i.deal_tier==='huippudiili'?'🔥':'💸'} -${i.discount_pct}%</div>`:''}</td><td>${formatFinnishValidity(i)}</td><td><a class="action-link verify" href="${i.deal_url}" target="_blank" rel="noopener noreferrer">Tarkista ↗</a></td></tr>`).join("")}</tbody></table></div>`;}}
+    const _rc=document.getElementById("resultsContainer");
+     _rc.addEventListener("mousemove",e=>{const card=e.target.closest(".deal-card.epic-card");if(!card)return;const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width;const y=(e.clientY-r.top)/r.height;card.style.setProperty("--mx",(x*100)+"%");card.style.setProperty("--my",(y*100)+"%");card.style.setProperty("--rx",((x-0.5)*18)+"deg");card.style.setProperty("--ry",((0.5-y)*18)+"deg");card.classList.add("active");});
+     _rc.addEventListener("mouseleave",e=>{const card=e.target.closest(".deal-card.epic-card");if(card){card.classList.remove("active");card.style.removeProperty("--rx");card.style.removeProperty("--ry");}});
+async function loadSnapshot(){const err=document.getElementById("loadError");err.textContent="";for(const u of[`./herkku_snapshot.json?t=${Date.now()}`,`/herkku/herkku_snapshot.json?t=${Date.now()}`]){try{const r=await fetch(u);if(!r.ok)continue;const d=await r.json();state.treats=Array.isArray(d.treats)?d.treats:[];let _d=d.diagnostics||d.sourceHealth||null;if(_d&&_d.okSources!==undefined)_d={ok_sources:_d.okSources,total_sources:_d.totalSources,sources:_d.sources};state.diagnostics=_d;if(d.generatedAt)document.getElementById("updatedAt").textContent=new Intl.DateTimeFormat("fi-FI",{timeZone:"Europe/Helsinki",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(d.generatedAt));document.getElementById("regionSelect").value=state.region;renderDiagnostics();render();return;}catch(_){}}err.textContent="Virhe: herkku_snapshot.json ei latautunut.";document.getElementById("totalCount").textContent="0";}
+    function tickCountdown(){const{dateObj,label}=computeNextHelsinkiUpdate();document.getElementById("nextUpdateAt").textContent=label;const ms=Math.max(0,dateObj-Date.now());document.getElementById("countdown").textContent=`${Math.floor(ms/3600000)}h ${Math.floor((ms%3600000)/60000)}m`;}
+    document.getElementById("searchInput").addEventListener("input",e=>{state.search=e.target.value;render();});
+    document.getElementById("regionSelect").addEventListener("change",e=>{state.region=e.target.value;render();});
+    document.getElementById("refreshBtn").addEventListener("click",async()=>{const b=document.getElementById("refreshBtn");const t=b.textContent;b.textContent="Ladataan…";b.disabled=true;try{await loadSnapshot();}finally{b.textContent=t;b.disabled=false;}});
+    document.getElementById("cardViewBtn").addEventListener("click",()=>{state.viewMode="cards";document.getElementById("cardViewBtn").classList.add("active");document.getElementById("tableViewBtn").classList.remove("active");render();});
+    document.getElementById("tableViewBtn").addEventListener("click",()=>{state.viewMode="table";document.getElementById("tableViewBtn").classList.add("active");document.getElementById("cardViewBtn").classList.remove("active");render();});
+    document.querySelectorAll("#categoryRow .pill-btn").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#categoryRow .pill-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");state.category=b.dataset.cat;render();}));
+    document.querySelectorAll("[data-origin]").forEach(b=>b.addEventListener("click",()=>{const c=b.dataset.origin;if(c==="gps"){if(!navigator.geolocation)return alert("Selaimesi ei tue GPS-paikannusta.");b.textContent="📍 Haetaan sijaintia…";navigator.geolocation.getCurrentPosition(p=>{ORIGINS.gps.lat=p.coords.latitude;ORIGINS.gps.lon=p.coords.longitude;state.origin="gps";document.querySelectorAll("[data-origin]").forEach(x=>x.classList.remove("active"));b.classList.add("active");b.textContent="📍 Oma sijainti (GPS)";render();},()=>{b.textContent="📍 Oma sijainti (GPS)";alert("Sijaintilupaa ei annettu — käytetään Rautatieasemaa.");});return;}state.origin=c;document.querySelectorAll("[data-origin]").forEach(x=>x.classList.remove("active"));b.classList.add("active");render();}));
+    document.getElementById("sortBtn").addEventListener("click",e=>{state.sortMode=state.sortMode==="distance"?"price":"distance";e.target.textContent=state.sortMode==="distance"?"↕️ Järjestä: Lähin ensin":"↕️ Järjestä: Edullisin ensin";render();});
+    document.getElementById("healthToggleBtn").addEventListener("click",()=>document.getElementById("healthPanel").classList.toggle("open"));
+    tickCountdown();setInterval(tickCountdown,30000);loadSnapshot();
+  </script>
+</body>
+</html>
