@@ -31,6 +31,17 @@ jobs:
       - name: Build Next.js site
         run: npm run build
 
+      - name: Copy static folders to out
+        run: |
+          cp -r keikka out/
+          cp -r lokki out/ 2>/dev/null || true
+          cp -r sauna out/ 2>/dev/null || true
+          cp -r rustoga out/ 2>/dev/null || true
+          cp -r herkku out/ 2>/dev/null || true
+          cp -r meteli.html out/ 2>/dev/null || true
+          cp -r visuals out/ 2>/dev/null || true
+          cp -r rustoga.html out/ 2>/dev/null || true
+
       - name: Deploy to gh-pages branch
         uses: peaceiris/actions-gh-pages@v3
         with:
