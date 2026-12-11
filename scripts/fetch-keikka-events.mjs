@@ -51,6 +51,97 @@ function parseBlock(block) {
   return { title, dateText, venue, url }
 }
 
+// Parse Post Bar events: doors time in <div class="admission-info">Doors: 22-05</div>
+// and date in <time datetime="2026-12-18">, event link in <a class="event-link">
+function parsePostBarBlock(block, baseUrl) {
+  // Title in <h3 class="event-title header"> with spans
+  const titleMatch = block.match(/<h3[^>]+class=["']event-title header[^"']*["'][^>]*>([\s\S]*?)<\/h3>/i)
+  let title = titleMatch ? stripHtml(titleMatch[1]) : ''
+  if (!title || title.length < 3) {
+    title = firstText(block, ['h1', 'h2', 'h3', 'h4']) || ''
+  }
+  if (!title || title.length < 3) return null
+
+  // Date from <time datetime="2026-12-18">
+  const dateMatch = block.match(/<time[^>]+datetime=["']([^"']*)["']/i)
+  let dateText = dateMatch ? dateMatch[1] : ''
+  if (!dateText) {
+    dateText = firstText(block, ['time']) || ''
+  }
+
+  // Door time from <div class="admission-info">Doors: 22-05</div>
+  const doorsMatch = block.match(/<div[^>]+class=["']admission-info[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)
+  let doorTime = ''
+  if (doorsMatch) {
+    const doorsText = stripHtml(doorsMatch[1])
+    const timeMatch = doorsText.match(/Doors?:\s*(\d{1,2})[-:](\d{2})/i)
+    if (timeMatch) {
+      doorTime = `${timeMatch[1]}:${timeMatch[2]}`
+      // Combine date + door time
+      if (dateText && !dateText.includes('T')) {
+        dateText = `${dateText}T${doorTime}:00`
+      }
+    }
+  }
+
+  // Event URL from <a class="event-link">
+  const urlMatch = block.match(/<a[^>]+class=["']event-link[^"']*["'][^>]*href=["']([^"']*)["']/i)
+  const url = urlMatch ? (urlMatch[1].startsWith('http') ? urlMatch[1] : new URL(urlMatch[1], baseUrl).href) : firstLink(block, baseUrl)
+
+  return { title, dateText, venue: '', url }
+}
+
+// Parse Kaiku events: Astro site with schema.org markup
+// <article itemscope itemtype="http://schema.org/Event">
+//   <div itemprop="startDate" content="Fri Dec 11 2026 11:00:15 GMT+0000 (Coordinated Universal Time)">
+//   <div itemprop="name" class="title">DJ AYA (CH)</div>
+//   <a href="https://www.eventu.al/en/event/...">
+function parseKaikuBlock(block, baseUrl) {
+  // Title from <div itemprop="name" class="title">
+  const titleMatch = block.match(/<div[^>]+itemprop=["']name["'][^>]*class=["']title["'][^>]*>([\s\S]*?)<\/div>/i)
+  let title = titleMatch ? stripHtml(titleMatch[1]) : ''
+  if (!title || title.length < 3) return null
+
+  // Date from <div itemprop="startDate" content="Fri Dec 11 2026 11:00:15 GMT+0000 (Coordinated Universal Time)">
+  const dateMatch = block.match(/<div[^>]+itemprop=["']startDate["'][^>]*content=["']([^"']*)["']/i)
+  let dateText = dateMatch ? dateMatch[1] : ''
+  if (!dateText) return null
+
+  // Event URL from first link
+  const url = firstLink(block, baseUrl)
+
+  return { title, dateText, venue: '', url }
+}
+
+// Parse On the Rocks events: <article> with <span class="date-info">pe 11.12.2026 / ovet klo 20:00</span>
+// Genre from class: tapahtumaluokka-metal, tapahtumaluokka-rock, tapahtumaluokka-dj, etc.
+function parseOnTheRocksBlock(block, baseUrl) {
+  const title = firstText(block, ['h1', 'h2', 'h3', 'h4']) || ''
+  if (!title || title.length < 3) return null
+
+  // Date is in <span class="date-info">pe 11.12.2026 / ovet klo 20:00</span>
+  const dateMatch = block.match(/<span[^>]+class=["']date-info["'][^>]*>([\s\S]*?)<\/span>/i)
+  let dateText = dateMatch ? stripHtml(dateMatch[1]) : ''
+  // Also try to find datetime in time tag
+  if (!dateText) {
+    dateText = attr(block, 'datetime') || firstText(block, ['time']) || ''
+  }
+
+  // Extract genre from article class: tapahtumaluokka-metal, tapahtumaluokka-rock, etc.
+  let genre = null
+  const genreMatch = block.match(/tapahtumaluokka-(\w+)/i)
+  if (genreMatch) {
+    const g = genreMatch[1].toLowerCase()
+    if (g === 'metal' || g === 'punk' || g === 'hardcore' || g === 'industrial') genre = 'Metal'
+    else if (g === 'rock' || g === 'pop' || g === 'iskelma' || g === 'folk' || g === 'other') genre = 'Rock'
+    else if (g === 'dj' || g === 'techno' || g === 'electronic' || g === 'house' || g === 'edm') genre = 'Techno'
+    else if (g === 'soul-rnb' || g === 'rap' || g === 'stand-up') genre = null
+  }
+
+  const url = firstLink(block, baseUrl)
+  return { title, dateText, url, genre }
+}
+
 const API_BASE = 'https://api.hel.fi/linkedevents/v1/event/'
 const STATION = { lat: 60.170937, lon: 24.941451, name: 'Helsinki Central Railway Station' }
 const TODAY = new Date()
@@ -180,11 +271,12 @@ function normalizePrice(text) {
 function inferGenre(title) {
   const t = (title || '').toLowerCase()
   // Exclude obvious non-music events first.
-  const nonMusic = /lasten|kids|junior|perhe|family|luento|lecture|seminaari|workshop|jooga|yoga|teatteri|theater|näytelmä|elokuva|kino|cinema|meditaatio|mindfulness|jumppa|liikunta|urheilu|messut|expo|markkinat|kirjasto|library|satutunti|askartelu|peli|turnaus|kilpailu|kurssi|koulutus|opetus|luonto|retki|kävely|opastettu|kierros|näyttely|exhibition|galleria|taide|art|design|pop-up|myyjäiset|kirppis|ruoka|food|ravintola|kahvi|olut|beer|viini|wine|panimo|brewery|risteily|cruise|laiva|boat|ferry|sauna|uima|uinti|kuntosali|gym|hiihto|luistelu|jumppa|jumala|seurakunta|kirkko|church|messu|ehtoollinen|risti|siunaus|kaste|häät|risteys|risteily/.test(t)
+  const nonMusic = /lasten|kids|junior|perhe|family|luento|lecture|seminaari|workshop|jooga|yoga|teatteri|theater|näytelmä|elokuva|kino|cinema|meditaatio|mindfulness|jumppa|liikunta|urheilu|messut|expo|markkinat|kirjasto|library|satutunti|askartelu|peli|turnaus|kilpailu|kurssi|koulutus|opetus|luonto|retki|kävely|opastettu|kierros|näyttely|exhibition|galleria|taide|art|design|pop-up|myyjäiset|kirppis|ruoka|food|ravintola|kahvi|olut|beer|viini|wine|panimo|brewery|risteily|cruise|laiva|boat|ferry|sauna|uima|uinti|kuntosali|gym|hiihto|luistelu|jumppa|jumala|seurakunta|kirkko|church|messu|ehtoollinen|risti|siunaus|kaste|häät|risteys|risteily|puurojuhla|kahvila|brunch|lounas|iltapäivä|aamupala|kahvipöytä|pöytä|syöpä|terveys|neuvo|ohjaus|ryhmä|kierto|kierros|kierros|kierros|kierros/.test(t)
   if (nonMusic) return null
-  if (/techno|house|edm|electronic|resident advisor|ra\.co|club night|dj set|b2b|rave/.test(t)) return 'Techno'
-  if (/\bmetal\b|\bpunk\b|\bhardcore\b|black metal|death metal|thrash|power metal|folk metal|heavy metal|sludge|doom|blackgaze|post-rock|post-metal|math rock|shoegaze|noise|industrial|ebm|synth/.test(t)) return 'Metal'
-  if (/rock\b/.test(t)) return 'Rock'
+  if (/techno|house|edm|electronic|resident advisor|ra\.co|club night|dj set|b2b|rave|disco|disko|club\b|dj\b|afterparty|after party|warm.?up|warmup|all.night|allnight|until dawn|late.night|latenight|party\b|blanca|dj boring|dj aya|winter solstice|pimeä aika|tapanin|posse|all.night|solstice|dark.?time|midwinter|yule|joulu|christmas|new.year|nye|nye\b|nyy|nytår/.test(t)) return 'Techno'
+  if (/\bmetal\b|\bpunk\b|\bhardcore\b|black metal|death metal|thrash|power metal|folk metal|heavy metal|sludge|doom|blackgaze|post-rock|post-metal|math rock|shoegaze|noise|industrial|ebm|synth|combichrist|marinas rest|marine rest|ocean\b|psychonaut|pothamus|krypta|hauta|wizard|shiraz lane|louder than hell|grave|crypt|tomb|burial|funeral|doom|sludge|blackgaze|marinas rest|the ocean/.test(t)) return 'Metal'
+  if (/rock\b|indie|pop.?rock|punk|alternative|garage|grunge|stoner|psychedelic|prog|progressive|k30|club\b|anvil|blanca|dj boring|guilty pleasures|paha vaanii|saint nia|st\. aurora|birthday bash|lust for lily|k30 club|dj aya|club fury/.test(t)) return 'Rock'
+  if (/\b(dj|live|band|tour|gig|concert|show|fest|festival|bday|b-day|birthday|anniversary|presents|featuring|feat|w\/)\b/.test(t)) return 'Rock'
   return null
 }
 
@@ -357,11 +449,22 @@ async function fetchMeteliNet() {
 }
 
 function parseDateFi(s) {
-  // Very light Finnish date fallback; Linked Events/RA provide proper ISO.
+  if (!s) return null
+  const iso = parseIso(s)
+  if (iso) return iso
+  // Finnish format: "pe 11.12.2026 / ovet klo 20:00" or "11.12.2026 20:00"
   const m = s.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/)
-  if (!m) return null
-  const d = new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])))
-  return isNaN(d.getTime()) ? null : d
+  if (m) {
+    let hour = 0, min = 0
+    const timeMatch = s.match(/(\d{1,2}):(\d{2})/)
+    if (timeMatch) {
+      hour = Number(timeMatch[1])
+      min = Number(timeMatch[2])
+    }
+    const d = new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), hour, min))
+    if (!isNaN(d.getTime())) return d
+  }
+  return null
 }
 
 // ---------------------------------------------------------------------------
@@ -429,11 +532,22 @@ async function fetchVenueEvents(key, url) {
   try {
     const html = await fetchText(url)
     for (const block of eventBlocks(html)) {
-      const b = parseBlock(block)
-      if (!b.title || b.title.length < 3) continue
-      const start = parseIso(b.dateText) || new Date(b.dateText)
+      let b
+      if (key === 'postbar') {
+        b = parsePostBarBlock(block, url)
+      } else if (key === 'kaiku') {
+        b = parseKaikuBlock(block, url)
+      } else if (key === 'ontherocks') {
+        b = parseOnTheRocksBlock(block, url)
+      } else {
+        b = parseBlock(block)
+      }
+      if (!b || !b.title || b.title.length < 3) continue
+      const start = parseIso(b.dateText) || parseDateFi(b.dateText) || new Date(b.dateText)
       if (!isFuture(start)) continue
-      const genre = inferGenre(b.title)
+      let genre = b.genre || inferGenre(b.title)
+      if (key === 'kaiku' && !genre) genre = 'Techno'
+      if (key === 'postbar' && !genre) genre = 'Techno'
       if (!genre || !TARGET_GENRES.has(genre)) continue
       if (EXCLUDED_GENRES.has(genre)) continue
       const v = resolveVenue(b.venue || key, '', '')
@@ -478,16 +592,17 @@ async function fetchVenueEvents(key, url) {
 async function fetchVenueScrapers() {
   const all = []
   const venueDefs = [
-    { key: 'kaiku', url: 'https://www.clubkaiku.fi/tapahtumat/' },
-    { key: 'postbar', url: 'https://www.postbar.fi/tapahtumat/' },
-    { key: 'aaniwalli', url: 'https://www.aaniwalli.fi/tapahtumat/' },
+    { key: 'kaiku', url: 'https://clubkaiku.fi/' },
+    { key: 'postbar', url: 'https://www.postbar.fi/' },
     { key: 'ontherocks', url: 'https://www.rocks.fi/tapahtumat/' },
-    { key: 'lepakkomies', url: 'https://www.lepakkomies.fi/tapahtumat/' },
   ]
   for (const def of venueDefs) {
     const evs = await fetchVenueEvents(def.key, def.url)
     all.push(...evs)
   }
+  // Ääniwalli is JS-rendered (Astro), fetch individual event pages
+  const aaniwalliEvents = await fetchAaniwalliEvents()
+  all.push(...aaniwalliEvents)
   return all
 }
 
@@ -567,11 +682,25 @@ async function run() {
     console.warn(`Could not load existing keikka.json: ${e.message}`)
   }
 
+  // Re-filter existing events: only remove clearly non-music events (puurojuhla, etc.)
+  // Don't re-classify genres - keep existing genres for events at known music venues.
+  const nonMusicRe = /puurojuhla|kahvila|brunch|lounas|iltapäivä|aamupala|kahvipöytä|pöytä|syöpä|terveys|neuvo|ohjaus|ryhmä|kierto|kierros|kierros|kierros|kierros|lasten|kids|junior|perhe|family|luento|lecture|seminaari|workshop|jooga|yoga|teatteri|theater|näytelmä|elokuva|kino|cinema|meditaatio|mindfulness|jumppa|liikunta|urheilu|messut|expo|markkinat|kirjasto|library|satutunti|askartelu|peli|turnaus|kilpailu|kurssi|koulutus|opetus|luonto|retki|kävely|opastettu|näyttely|exhibition|galleria|taide|pop-up|myyjäiset|kirppis|ruoka|food|ravintola|kahvi|olut|beer|viini|wine|panimo|brewery|risteily|cruise|laiva|boat|ferry|sauna|uima|uinti|kuntosali|gym|hiihto|luistelu|jumppa|jumala|seurakunta|kirkko|church|messu|ehtoollinen|risti|siunaus|kaste|häät|risteys|risteily/i
+  for (const e of existing) {
+    if (nonMusicRe.test(e.title)) {
+      e.mainGenre = null // Will be filtered out
+    }
+  }
+
   const merged = [...existing]
+  const mergedSeen = new Set()
+  for (const e of existing) {
+    const key = `${e.title.toLowerCase()}|${e.date.slice(0, 10)}|${e.location.toLowerCase()}`
+    mergedSeen.add(key)
+  }
   for (const e of deduped) {
     const key = `${e.title.toLowerCase()}|${e.date.slice(0, 10)}|${e.location.toLowerCase()}`
-    if (seen.has(key)) continue
-    seen.add(key)
+    if (mergedSeen.has(key)) continue
+    mergedSeen.add(key)
     merged.push(e)
   }
 
