@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/shind/Documents/GitHub/Composer/plugins/OceanNoiseGeneratorJuce/build/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/plugins/OceanNoiseGeneratorJuce/build/JUCE/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/plugins/OceanNoiseGeneratorJuce/build/JUCE/modules/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/plugins/OceanNoiseGeneratorJuce/build/JUCE/extras/Build/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/plugins/OceanNoiseGeneratorJuce/build/JUCE/extras/Build/juceaide/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

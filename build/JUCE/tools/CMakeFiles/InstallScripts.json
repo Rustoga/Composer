@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/shind/Documents/GitHub/Composer/build/JUCE/tools/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/build/JUCE/tools/modules/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/build/JUCE/tools/extras/Build/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/build/JUCE/tools/extras/Build/juceaide/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

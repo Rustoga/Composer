@@ -5,34 +5,63 @@
   "devFiles": [],
   "ampDevFiles": [],
   "lowPriorityFiles": [
-    "static/bxP1wPWD4wNCc6E8R5Ax0/_buildManifest.js",
-    "static/bxP1wPWD4wNCc6E8R5Ax0/_ssgManifest.js"
+    "static/AgH1OrtBAphhqZbAs5gX1/_buildManifest.js",
+    "static/AgH1OrtBAphhqZbAs5gX1/_ssgManifest.js"
   ],
   "rootMainFiles": [],
   "pages": {
     "/_app": [
-      "static/chunks/webpack-fd8027ecb5121007.js",
-      "static/chunks/framework-6d18543c2c368b0c.js",
-      "static/chunks/main-5232346dfb644e31.js",
-      "static/chunks/pages/_app-c54702eb327175a3.js"
+      "static/chunks/webpack-1078b2855387ee29.js",
+      "static/chunks/framework-84465b8d7b10076d.js",
+      "static/chunks/main-93e0165df1b15733.js",
+      "static/css/6d8d4e4ce8a76afb.css",
+      "static/chunks/pages/_app-ac24f4470156ebdf.js"
     ],
     "/_error": [
-      "static/chunks/webpack-fd8027ecb5121007.js",
-      "static/chunks/framework-6d18543c2c368b0c.js",
-      "static/chunks/main-5232346dfb644e31.js",
-      "static/chunks/pages/_error-56a1a2eec59e6cbd.js"
+      "static/chunks/webpack-1078b2855387ee29.js",
+      "static/chunks/framework-84465b8d7b10076d.js",
+      "static/chunks/main-93e0165df1b15733.js",
+      "static/chunks/pages/_error-e2004433a8f37d46.js"
+    ],
+    "/admin": [
+      "static/chunks/webpack-1078b2855387ee29.js",
+      "static/chunks/framework-84465b8d7b10076d.js",
+      "static/chunks/main-93e0165df1b15733.js",
+      "static/css/691d6ca3475c90b0.css",
+      "static/chunks/pages/admin-2258a16fd1de5b4f.js"
+    ],
+    "/kysy": [
+      "static/chunks/webpack-1078b2855387ee29.js",
+      "static/chunks/framework-84465b8d7b10076d.js",
+      "static/chunks/main-93e0165df1b15733.js",
+      "static/css/9c1d94fd0aede386.css",
+      "static/chunks/pages/kysy-cd1613f753ae65ca.js"
+    ],
+    "/meteli": [
+      "static/chunks/webpack-1078b2855387ee29.js",
+      "static/chunks/framework-84465b8d7b10076d.js",
+      "static/chunks/main-93e0165df1b15733.js",
+      "static/css/8544211ae865ec72.css",
+      "static/chunks/pages/meteli-0a9ca0454472abca.js"
     ],
     "/potion": [
-      "static/chunks/webpack-fd8027ecb5121007.js",
-      "static/chunks/framework-6d18543c2c368b0c.js",
-      "static/chunks/main-5232346dfb644e31.js",
-      "static/chunks/pages/potion-998c63a84ae2b786.js"
+      "static/chunks/webpack-1078b2855387ee29.js",
+      "static/chunks/framework-84465b8d7b10076d.js",
+      "static/chunks/main-93e0165df1b15733.js",
+      "static/chunks/pages/potion-081701b34dcaf1af.js"
     ],
     "/potion/[id]": [
-      "static/chunks/webpack-fd8027ecb5121007.js",
-      "static/chunks/framework-6d18543c2c368b0c.js",
-      "static/chunks/main-5232346dfb644e31.js",
-      "static/chunks/pages/potion/[id]-ddd4080a976acb35.js"
+      "static/chunks/webpack-1078b2855387ee29.js",
+      "static/chunks/framework-84465b8d7b10076d.js",
+      "static/chunks/main-93e0165df1b15733.js",
+      "static/chunks/pages/potion/[id]-39198f7e8129115a.js"
+    ],
+    "/raja": [
+      "static/chunks/webpack-1078b2855387ee29.js",
+      "static/chunks/framework-84465b8d7b10076d.js",
+      "static/chunks/main-93e0165df1b15733.js",
+      "static/chunks/89-37ee6345b47bb5e0.js",
+      "static/chunks/pages/raja-ad795c0ea6ec9a17.js"
     ]
   },
   "ampFirstPages": []

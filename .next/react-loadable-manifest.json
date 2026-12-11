@@ -1,1 +1,14 @@
-{}
+{
+  "../node_modules/.pnpm/next@13.5.11_@babel+core@7.29.17_supports-color@8.1.1__react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/next/dist/client/index.js -> ../pages/_app": {
+    "id": 1958,
+    "files": [
+      "static/chunks/958.72e81a5c1e1bf4c6.js"
+    ]
+  },
+  "../node_modules/.pnpm/next@13.5.11_@babel+core@7.29.17_supports-color@8.1.1__react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/next/dist/client/index.js -> ../pages/_error": {
+    "id": 5024,
+    "files": [
+      "static/chunks/24.58f2e042cba0d4b7.js"
+    ]
+  }
+}

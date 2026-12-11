@@ -15,7 +15,11 @@
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve"
+    "jsx": "preserve",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
   },
   "include": [
     "next-env.d.ts",
@@ -55,7 +59,6 @@
     "types",
     "Shiro",
     "Songs",
-    "Potion",
-    "raja"
+    "Potion"
   ]
 }

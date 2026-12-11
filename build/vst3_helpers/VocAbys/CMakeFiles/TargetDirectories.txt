@@ -1,0 +1,3 @@
+/Users/shind/Documents/GitHub/Composer/build/vst3_helpers/VocAbys/CMakeFiles/vst3_helper.dir
+/Users/shind/Documents/GitHub/Composer/build/vst3_helpers/VocAbys/CMakeFiles/edit_cache.dir
+/Users/shind/Documents/GitHub/Composer/build/vst3_helpers/VocAbys/CMakeFiles/rebuild_cache.dir

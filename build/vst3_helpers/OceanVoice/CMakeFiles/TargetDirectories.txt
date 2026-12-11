@@ -1,0 +1,3 @@
+/Users/shind/Documents/GitHub/Composer/build/vst3_helpers/OceanVoice/CMakeFiles/vst3_helper.dir
+/Users/shind/Documents/GitHub/Composer/build/vst3_helpers/OceanVoice/CMakeFiles/edit_cache.dir
+/Users/shind/Documents/GitHub/Composer/build/vst3_helpers/OceanVoice/CMakeFiles/rebuild_cache.dir

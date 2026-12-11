@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/shind/Documents/GitHub/Composer/plugins/OceanNoiseGeneratorJuce/build/vst3_helpers/OceanNoiseGenerator/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/shind/Documents/GitHub/Composer/plugins/VocAbys/build/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/plugins/VocAbys/build/extras/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/plugins/VocAbys/build/extras/modules/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/plugins/VocAbys/build/extras/extras/Build/cmake_install.cmake",
+		"/Users/shind/Documents/GitHub/Composer/plugins/VocAbys/build/extras/extras/Build/juceaide/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

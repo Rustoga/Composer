@@ -1,0 +1,18 @@
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.loading {
+  padding: 40px 20px;
+  text-align: center;
+  color: #888;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 20px 16px;
+  }
+}

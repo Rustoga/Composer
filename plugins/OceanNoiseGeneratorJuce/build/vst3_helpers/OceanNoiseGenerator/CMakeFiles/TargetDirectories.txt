@@ -1,0 +1,3 @@
+/Users/shind/Documents/GitHub/Composer/plugins/OceanNoiseGeneratorJuce/build/vst3_helpers/OceanNoiseGenerator/CMakeFiles/vst3_helper.dir
+/Users/shind/Documents/GitHub/Composer/plugins/OceanNoiseGeneratorJuce/build/vst3_helpers/OceanNoiseGenerator/CMakeFiles/edit_cache.dir
+/Users/shind/Documents/GitHub/Composer/plugins/OceanNoiseGeneratorJuce/build/vst3_helpers/OceanNoiseGenerator/CMakeFiles/rebuild_cache.dir

@@ -1,0 +1,6 @@
+# Hashes of file build rules.
+5398e820558f571a702e8866793206b9 CMakeFiles/VocAbys_vst3_helper
+4bc5d7fba68ab232780e549b902e12e1 VocAbys_artefacts/JuceLibraryCode/JuceHeader.h
+85a85f2b025b17497b97228571f23c75 VocAbys_artefacts/JuceLibraryCode/VocAbys_AU/PkgInfo
+6514c004e724043dc34ac487ef7c7857 VocAbys_artefacts/JuceLibraryCode/VocAbys_Standalone/PkgInfo
+b3b2cec1c1f6fcb40b9b1aa4271398d4 VocAbys_artefacts/JuceLibraryCode/VocAbys_VST3/PkgInfo
