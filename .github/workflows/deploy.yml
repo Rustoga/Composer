@@ -38,9 +38,9 @@ jobs:
           cp -r sauna out/ 2>/dev/null || true
           cp -r rustoga out/ 2>/dev/null || true
           cp -r herkku out/ 2>/dev/null || true
-          cp -r meteli.html out/ 2>/dev/null || true
+          cp -r meteli.html out/meteli 2>/dev/null || true
           cp -r visuals out/ 2>/dev/null || true
-          cp -r rustoga.html out/ 2>/dev/null || true
+          cp -r rustoga.html out/rustoga 2>/dev/null || true
           echo "rudolfwesterholm.com" > out/CNAME
 
       - name: Deploy to gh-pages branch
