@@ -126,6 +126,30 @@
       border-color: #fff;
       box-shadow: 0 8px 28px rgba(255,255,255,0.12);
     }
+    /* Today highlight - prominent border + subtle glow */
+    .card.is-today {
+      border-color: #fff;
+      box-shadow: 0 0 0 1px #fff, 0 0 12px rgba(255,255,255,0.18), 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .card.is-today:hover {
+      box-shadow: 0 0 0 1px #fff, 0 0 20px rgba(255,255,255,0.3), 0 8px 24px rgba(0,0,0,0.5);
+    }
+    /* Soon highlight (2-4 days) - gradient left border fading to transparent */
+    .card.is-soon::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      border-radius: 10px 0 0 10px;
+      background: linear-gradient(180deg, #fff, rgba(255,255,255,0.6) 40%, rgba(255,255,255,0.15) 70%, transparent);
+      opacity: 0.85;
+    }
+    .card.is-soon:hover::before {
+      opacity: 1;
+      width: 5px;
+    }
+    /* Combined: today + soon (today takes precedence) */
+    .card.is-today.is-soon::before { display: none; }
     .title { font-weight: 700; line-height: 1.3; color: #fff; font-size: 15px; }
     .meta { font-size: 12.5px; color: var(--muted); }
     .badges { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -369,6 +393,18 @@
       return d.toLocaleString('fi-FI', { dateStyle: 'medium', timeStyle: 'short' })
     }
 
+    function getDayDiff(iso) {
+      if (!iso) return null
+      const d = new Date(iso)
+      if (Number.isNaN(d.getTime())) return null
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      const eventDay = new Date(d)
+      eventDay.setHours(0, 0, 0, 0)
+      const diff = Math.round((eventDay - today) / (1000 * 60 * 60 * 24))
+      return diff
+    }
+
     function sortRegions(keys) {
       return [...keys].sort((a, b) => {
         const ai = PRIORITY.indexOf(a)
@@ -456,25 +492,31 @@
               <span class="meta">${items.length} keikkaa</span>
             </div>
             <div class="grid">
-              ${items.map((e) => `
-                <article class="card">
-                  <div class="badges">
-                    <span class="tag ${normalize(e.mainGenre) === 'techno' ? 'techno' : 'metal'}">${e.mainGenre}</span>
-                    <span class="tag sub">${e.subgenre || ''}</span>
-                    ${e.isFree ? '<span class="free">Ilmainen / Free</span>' : `<span class="paid">${e.priceText}</span>`}
-                  </div>
-                  <div class="title">${e.title || 'Nimetön keikka'}</div>
-                  <div class="meta">📅 ${fmtDate(e.date)}</div>
-                  <div class="meta">📍 ${[e.location, e.street].filter(Boolean).join(', ') || 'Tuntematon paikka'}</div>
-                  ${stationLabel(e)}
-                  ${e.audienceTag ? `<div class="meta">🔞 ${e.audienceTag}</div>` : ''}
-                  <div class="links">
-                    ${e.eventUrl ? `<a href="${e.eventUrl}" target="_blank" rel="noreferrer">Tapahtuma</a>` : ''}
-                    ${e.ticketUrl && e.ticketUrl !== e.eventUrl ? `<a href="${e.ticketUrl}" target="_blank" rel="noreferrer">Liput</a>` : ''}
-                    ${e.mapsUrl ? `<a href="${e.mapsUrl}" target="_blank" rel="noreferrer">Kartta</a>` : ''}
-                  </div>
-                </article>
-              `).join('')}
+              ${items.map((e) => {
+                const dayDiff = getDayDiff(e.date)
+                const isToday = dayDiff === 0
+                const isSoon = dayDiff !== null && dayDiff >= 1 && dayDiff <= 4
+                const cardClass = ['card', isToday && 'is-today', isSoon && 'is-soon'].filter(Boolean).join(' ')
+                return `
+                  <article class="${cardClass}">
+                    <div class="badges">
+                      <span class="tag ${normalize(e.mainGenre) === 'techno' ? 'techno' : 'metal'}">${e.mainGenre}</span>
+                      <span class="tag sub">${e.subgenre || ''}</span>
+                      ${e.isFree ? '<span class="free">Ilmainen / Free</span>' : `<span class="paid">${e.priceText}</span>`}
+                    </div>
+                    <div class="title">${e.title || 'Nimetön keikka'}</div>
+                    <div class="meta">📅 ${fmtDate(e.date)}${isToday ? ' <strong>TÄNÄÄN</strong>' : isSoon ? ` <strong>${dayDiff} pv</strong>` : ''}</div>
+                    <div class="meta">📍 ${[e.location, e.street].filter(Boolean).join(', ') || 'Tuntematon paikka'}</div>
+                    ${stationLabel(e)}
+                    ${e.audienceTag ? `<div class="meta">🔞 ${e.audienceTag}</div>` : ''}
+                    <div class="links">
+                      ${e.eventUrl ? `<a href="${e.eventUrl}" target="_blank" rel="noreferrer">Tapahtuma</a>` : ''}
+                      ${e.ticketUrl && e.ticketUrl !== e.eventUrl ? `<a href="${e.ticketUrl}" target="_blank" rel="noreferrer">Liput</a>` : ''}
+                      ${e.mapsUrl ? `<a href="${e.mapsUrl}" target="_blank" rel="noreferrer">Kartta</a>` : ''}
+                    </div>
+                  </article>
+                `
+              }).join('')}
             </div>
           </section>
         `
