@@ -8,57 +8,57 @@
   "sources": {
     "resq_club": {
       "status": "ok",
-      "items_found": 9,
-      "latency_ms": 5680,
+      "items_found": 10,
+      "latency_ms": 5160,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-06T13:19:01.835742+02:00"
+      "checked_at": "2026-12-12T10:04:36.850043+02:00"
     },
     "myhelsinki_events": {
-      "status": "empty",
-      "items_found": 0,
-      "latency_ms": 2754,
+      "status": "ok",
+      "items_found": 16,
+      "latency_ms": 21512,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-06T13:19:04.595562+02:00"
+      "checked_at": "2026-12-12T10:04:58.362340+02:00"
     },
     "finnkino_movies": {
       "status": "blocked",
       "items_found": 0,
-      "latency_ms": 2575,
+      "latency_ms": 2463,
       "http_status": 403,
       "error_reason": "HTTP 403",
-      "consecutive_failures": 69,
-      "checked_at": "2026-12-06T13:19:07.171702+02:00"
+      "consecutive_failures": 71,
+      "checked_at": "2026-12-12T10:05:00.827012+02:00"
     },
     "k_ruoka": {
       "status": "blocked",
       "items_found": 0,
-      "latency_ms": 2615,
+      "latency_ms": 2541,
       "http_status": 403,
       "error_reason": "HTTP 403",
-      "consecutive_failures": 4,
-      "checked_at": "2026-12-06T13:19:09.787584+02:00"
+      "consecutive_failures": 6,
+      "checked_at": "2026-12-12T10:05:03.368889+02:00"
     },
     "lidl": {
       "status": "empty",
       "items_found": 0,
-      "latency_ms": 4621,
+      "latency_ms": 3808,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-06T13:19:14.409464+02:00"
+      "checked_at": "2026-12-12T10:05:07.178391+02:00"
     },
     "s_group": {
       "status": "ok",
-      "items_found": 2,
-      "latency_ms": 3079,
+      "items_found": 1,
+      "latency_ms": 2812,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-06T13:19:21.443618+02:00"
+      "checked_at": "2026-12-12T10:05:13.471601+02:00"
     }
   }
 }
