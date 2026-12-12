@@ -1,72 +1,18 @@
 {
-  "generatedAt": "2026-12-11T20:26:31.584Z",
-  "nextUpdateAt": "2026-12-12T06:00:00+03:00",
+  "generatedAt": "2026-12-12T19:15:15.704Z",
+  "nextUpdateAt": "2026-12-13T06:00:00+03:00",
   "updateSchedule": [
     "06:00",
     "19:00"
   ],
   "timezone": "Europe/Helsinki",
-  "total": 65,
+  "total": 63,
   "sources": [
     "https://api.hel.fi/linkedevents/v1/event/",
     "https://www.meteli.net/tapahtumat/",
     "https://ra.co/events/finland/helsinki"
   ],
   "events": [
-    {
-      "id": "hel-https-api-hel-fi-linkedevents-v1-event-kursor-9454636",
-      "title": "Vuotalon joulutapahtuma / Työpajat",
-      "date": "2026-12-11T12:00:00+02:00",
-      "location": "On the Rocks",
-      "street": "Pohjoinen Rautatiekatu 21–23",
-      "region": "Helsinki",
-      "lat": 60.1695,
-      "lon": 24.9347,
-      "mainGenre": "Techno",
-      "subgenre": "",
-      "priceEur": null,
-      "isFree": false,
-      "priceText": "Liput / Tickets",
-      "payment": "Paid",
-      "ticketUrl": "https://api.hel.fi/linkedevents/v1/event/kursor:9454636/",
-      "eventUrl": "https://tapahtumat.hel.fi/fi/events/https%3A%2F%2Fapi.hel.fi%2Flinkedevents%2Fv1%2Fevent%2Fkursor%3A9454636%2F/",
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=60.1695,24.9347",
-      "audienceTag": "Aikuisille",
-      "shortDesc": "",
-      "tags": [
-        "Techno"
-      ],
-      "stationKm": 0.41,
-      "stationWalking": "5 min",
-      "source": "Linked Events"
-    },
-    {
-      "id": "hel-https-api-hel-fi-linkedevents-v1-event-espoo-le-agrfwmyibu",
-      "title": "Christmas Together with O.M.A. Ukrainian Culture Center",
-      "date": "2026-12-11T17:30:00+02:00",
-      "location": "On the Rocks",
-      "street": "Pohjoinen Rautatiekatu 21–23",
-      "region": "Espoo",
-      "lat": 60.1695,
-      "lon": 24.9347,
-      "mainGenre": "Techno",
-      "subgenre": "",
-      "priceEur": null,
-      "isFree": false,
-      "priceText": "Liput / Tickets",
-      "payment": "Paid",
-      "ticketUrl": "https://api.hel.fi/linkedevents/v1/event/espoo_le:agrfwmyibu/",
-      "eventUrl": "https://tapahtumat.hel.fi/fi/events/https%3A%2F%2Fapi.hel.fi%2Flinkedevents%2Fv1%2Fevent%2Fespoo_le%3Aagrfwmyibu%2F/",
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=60.1695,24.9347",
-      "audienceTag": "",
-      "shortDesc": "",
-      "tags": [
-        "Techno"
-      ],
-      "stationKm": 0.41,
-      "stationWalking": "5 min",
-      "source": "Linked Events"
-    },
     {
       "id": "hel-https-api-hel-fi-linkedevents-v1-event-helsinki-agrgaay4ey",
       "title": "Joulun iloa ja futispuuhaa",
