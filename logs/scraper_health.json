@@ -8,57 +8,57 @@
   "sources": {
     "resq_club": {
       "status": "ok",
-      "items_found": 10,
-      "latency_ms": 5160,
+      "items_found": 15,
+      "latency_ms": 5678,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-12T10:04:36.850043+02:00"
+      "checked_at": "2026-12-13T08:13:08.166718+02:00"
     },
     "myhelsinki_events": {
       "status": "ok",
-      "items_found": 16,
-      "latency_ms": 21512,
+      "items_found": 17,
+      "latency_ms": 26497,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-12T10:04:58.362340+02:00"
+      "checked_at": "2026-12-13T08:13:34.664324+02:00"
     },
     "finnkino_movies": {
       "status": "blocked",
       "items_found": 0,
-      "latency_ms": 2463,
+      "latency_ms": 2490,
       "http_status": 403,
       "error_reason": "HTTP 403",
-      "consecutive_failures": 71,
-      "checked_at": "2026-12-12T10:05:00.827012+02:00"
+      "consecutive_failures": 73,
+      "checked_at": "2026-12-13T08:13:37.156810+02:00"
     },
     "k_ruoka": {
       "status": "blocked",
       "items_found": 0,
-      "latency_ms": 2541,
+      "latency_ms": 2485,
       "http_status": 403,
       "error_reason": "HTTP 403",
-      "consecutive_failures": 6,
-      "checked_at": "2026-12-12T10:05:03.368889+02:00"
+      "consecutive_failures": 8,
+      "checked_at": "2026-12-13T08:13:39.642365+02:00"
     },
     "lidl": {
       "status": "empty",
       "items_found": 0,
-      "latency_ms": 3808,
+      "latency_ms": 4630,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-12T10:05:07.178391+02:00"
+      "checked_at": "2026-12-13T08:13:44.273705+02:00"
     },
     "s_group": {
       "status": "ok",
       "items_found": 1,
-      "latency_ms": 2812,
+      "latency_ms": 2837,
       "http_status": 200,
       "error_reason": null,
       "consecutive_failures": 0,
-      "checked_at": "2026-12-12T10:05:13.471601+02:00"
+      "checked_at": "2026-12-13T08:13:50.846768+02:00"
     }
   }
 }
