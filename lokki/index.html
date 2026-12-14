@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lokki - Free Events by Region</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --muted: #94a3b8;
+      --line: #334155;
+      --accent: #38bdf8;
+      --accent-glow: #7dd3fc;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 500px at 10% 10%, rgba(56,189,248,.08), transparent 60%), var(--bg);
+      color: #e2e8f0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.4rem, 2.5vw, 2rem); }
+    .lede { margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+    input, select, button {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0b1220;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    button { cursor: pointer; }
+    button.toggle.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent-glow);
+      box-shadow: 0 0 16px rgba(56,189,248,0.5);
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      margin: 8px 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .sections {
+      display: grid;
+      gap: 18px;
+    }
+    .region {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(17,24,39,.85), rgba(17,24,39,.55));
+    }
+    .region-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(15,23,42,.65);
+    }
+    .region-head h2 { margin: 0; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      padding: 12px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--card);
+      display: grid;
+      gap: 8px;
+      min-height: 200px;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent-glow), var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-glow);
+      box-shadow: 0 8px 24px rgba(56,189,248,0.14);
+    }
+    .card:hover::before {
+      opacity: 0.9;
+      animation: fireGlow 2s ease-out forwards;
+    }
+    @keyframes fireGlow {
+      0% { opacity: 0; }
+      50% { opacity: 1; }
+      100% { opacity: 0.85; }
+    }
+    .title { font-weight: 600; line-height: 1.35; }
+    .meta { font-size: 13px; color: var(--muted); }
+    .free {
+      font-size: 11px;
+      letter-spacing: .08em;
+      border: 1px solid rgba(34,197,94,.55);
+      color: #dcfce7;
+      background: rgba(34,197,94,.12);
+      border-radius: 999px;
+      padding: 4px 8px;
+      width: fit-content;
+      text-transform: uppercase;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sauna {
+      font-size: 11px;
+      letter-spacing: .08em;
+      border: 1px solid rgba(56,189,248,.55);
+      color: #e0f2fe;
+      background: rgba(56,189,248,.12);
+      border-radius: 999px;
+      padding: 4px 8px;
+      width: fit-content;
+      text-transform: uppercase;
+    }
+    .audience {
+      font-size: 11px;
+      letter-spacing: .08em;
+      border: 1px solid rgba(249,168,212,.55);
+      color: #fdefff;
+      background: rgba(249,168,212,.12);
+      border-radius: 999px;
+      padding: 4px 8px;
+      width: fit-content;
+      text-transform: uppercase;
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .links a {
+      text-decoration: none;
+      color: #e2e8f0;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    .station-line { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .station-line .from { color: var(--accent-glow); font-weight: 700; }
+    .dates { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
+    .date { font-size: 12px; color: #cbd5e1; background: rgba(17,24,39,.45); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+    .badge.ongoing {
+      font-size: 11px;
+      letter-spacing: .08em;
+      border: 1px solid rgba(56,189,248,.55);
+      color: #e0f2fe;
+      background: rgba(56,189,248,.12);
+      border-radius: 999px;
+      padding: 3px 8px;
+      width: fit-content;
+      text-transform: uppercase;
+    }
+    .ongoing-info { font-size: 12px; color: #94a3b8; margin-top: 1px; }
+    .empty { padding: 16px; color: var(--muted); }
+    .helper {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    /* Unified cross-page navigation */
+    .sitenav {
+      display: flex;
+      gap: 6px;
+      margin: 0 0 14px;
+      flex-wrap: wrap;
+    }
+    .navpill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--muted);
+      background: var(--card);
+      transition: all 0.15s;
+    }
+    .navpill:hover { border-color: var(--accent-glow); color: var(--accent); }
+    .navpill.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent-glow);
+      box-shadow: 0 0 14px rgba(56,189,248,0.45);
+    }
+    @media (max-width: 780px) {
+      .topbar { grid-template-columns: 1fr; }
+      .sitenav { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="sitenav">
+      <a href="./" class="navpill active">🕊️ Tapahtumat</a>
+      <a href="../sauna/" class="navpill">♨ Saunat</a>
+      <a href="../keikka/" class="navpill">🎸 Keikat</a>
+      <a href="../rustoga/" class="navpill">🎧 Rustoga</a>
+      <a href="../herkku/" class="navpill">🍬 Herkut &amp; Leffat</a>
+    </nav>
+    <h1>Lokki - Free Events</h1>
+    <p class="lede">Free events in Helsinki, Espoo and Vantaa, gathered from the Linked Events open data (MyHelsinki). Updated automatically twice a day. Look out for the ♨ Sauna badge for free sauna access.</p>
+
+    <div class="topbar">
+      <input id="search" placeholder="Search by title, location, category..." />
+      <select id="regionSelect">
+        <option value="ALL">All regions</option>
+        <option value="Helsinki">Helsinki</option>
+        <option value="Espoo">Espoo</option>
+        <option value="Vantaa">Vantaa</option>
+        <option value="Muu Suomi">Muu Suomi</option>
+      </select>
+      <button id="refreshNow">Refresh events</button>
+      <button id="stationToggle" class="toggle">From Helsinki st.</button>
+    </div>
+
+    <div class="stats">
+      <span class="pill">Total: <strong id="totalCount">0</strong></span>
+      <span class="pill">Last update: <strong id="lastUpdate">-</strong></span>
+      <span class="pill">Next update: <strong id="nextUpdate">-</strong></span>
+      <span class="pill">Countdown: <strong id="countdown">-</strong></span>
+    </div>
+
+    <div id="sections" class="sections"></div>
+
+    <div class="helper">
+      Click <em>Refresh events</em> to re-fetch the events snapshot from the server.
+      The snapshot is regenerated by GitHub Actions twice daily (06:00 and 19:00 Finnish time).
+    </div>
+  </div>
+
+  <script>
+    const PRIORITY = ['Helsinki', 'Espoo', 'Vantaa', 'Muu Suomi']
+    let snapshot = { events: [] }
+    let searchTerm = ''
+    let regionFilter = 'ALL'
+    let countdownTimer = null
+    let refreshing = false
+    let refreshTimer = null
+    let stationOrigin = 'helsinki' // 'helsinki' | 'lauttasaari'
+
+    function fmtDate(iso) {
+      if (!iso) return 'Date not specified'
+      const d = new Date(iso)
+      if (Number.isNaN(d.getTime())) return iso
+      return d.toLocaleString('fi-FI', { dateStyle: 'medium', timeStyle: 'short' })
+    }
+
+    function sortRegions(keys) {
+      return [...keys].sort((a, b) => {
+        const ai = PRIORITY.indexOf(a)
+        const bi = PRIORITY.indexOf(b)
+        if (ai === -1 && bi === -1) return a.localeCompare(b)
+        if (ai === -1) return 1
+        if (bi === -1) return -1
+        return ai - bi
+      })
+    }
+
+    function normalize(str) {
+      return String(str || '').toLowerCase()
+    }
+
+    function filteredEvents(events) {
+      const q = normalize(searchTerm)
+      return events.filter((e) => {
+        if (!e.isFree) return false
+        if (regionFilter !== 'ALL' && e.region !== regionFilter) return false
+        if (!q) return true
+        return (
+          normalize(e.title).includes(q) ||
+          normalize(e.location).includes(q) ||
+          normalize(e.category).includes(q)
+        )
+      })
+    }
+
+    function groupByRegion(events) {
+      const map = new Map()
+      for (const e of events) {
+        const r = e.region || 'Muu Suomi'
+        if (!map.has(r)) map.set(r, [])
+        map.get(r).push(e)
+      }
+      return map
+    }
+
+    function groupByRecurrence(events) {
+      const map = new Map()
+      for (const e of events) {
+        const key = `${(e.title || '').trim()}|${(e.location || '').trim()}|${(e.street || '').trim()}`
+        if (!map.has(key)) map.set(key, [])
+        map.get(key).push(e)
+      }
+      return map
+    }
+
+    function datesLabel(group) {
+      const sorted = [...group].sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+      if (sorted.length === 1) return `<div class="meta">📅 ${fmtDate(sorted[0].date)}</div>`
+
+      const weekdays = sorted.map((ev) => new Date(ev.date).toLocaleDateString('en-US', { weekday: 'long' }))
+      const uniqueDays = [...new Set(weekdays)]
+      const dayLabel = uniqueDays.length === 1 ? `Every ${uniqueDays[0]}` : uniqueDays.join(', ')
+      const first = fmtDate(sorted[0].date)
+      const last = fmtDate(sorted[sorted.length - 1].date)
+      return `
+        <div class="dates">
+          <span class="badge ongoing">🔄 Ongoing event</span>
+          <span class="meta ongoing-info">${sorted.length} × ${dayLabel} · ${first} → ${last}</span>
+        </div>
+      `
+    }
+
+    function stationLabel(e) {
+      const useLauttasaari = stationOrigin === 'lauttasaari'
+      const km = useLauttasaari ? e.lauttasaariKm : e.stationKm
+      const walking = useLauttasaari ? e.lauttasaariWalking : e.stationWalking
+      const from = useLauttasaari ? 'Lauttasaari metro' : 'Helsinki station'
+      if (km == null) return ''
+      return `<span class="station">🚉 ${Number(km).toFixed(1)} km from ${from} · ${walking} walking</span>`
+    }
+
+    function render() {
+      const events = filteredEvents(snapshot.events || [])
+      const root = document.getElementById('sections')
+
+      if (!events.length) {
+        root.innerHTML = '<div class="empty">No free events matched the current filters.</div>'
+        return
+      }
+
+      const grouped = groupByRegion(events)
+      const regions = sortRegions(Array.from(grouped.keys()))
+
+      // Collapse recurring events (same title + location) into one card each
+      const regionGroups = {}
+      let totalUnique = 0
+      for (const region of regions) {
+        const items = grouped.get(region) || []
+        const byEvent = groupByRecurrence(items)
+        const groups = Array.from(byEvent.values()).map((group) => {
+          group.sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+          return group
+        })
+        groups.sort((a, b) => {
+          const aKm = stationOrigin === 'lauttasaari' ? (a[0].lauttasaariKm == null ? 9999 : a[0].lauttasaariKm) : (a[0].stationKm == null ? 9999 : a[0].stationKm)
+          const bKm = stationOrigin === 'lauttasaari' ? (b[0].lauttasaariKm == null ? 9999 : b[0].lauttasaariKm) : (b[0].stationKm == null ? 9999 : b[0].stationKm)
+          if (aKm !== bKm) return aKm - bKm
+          return (a[0].title || '').localeCompare(b[0].title || '')
+        })
+        regionGroups[region] = groups
+        totalUnique += groups.length
+      }
+
+      document.getElementById('totalCount').textContent = String(totalUnique)
+
+      root.innerHTML = regions.map((region) => {
+        const groups = regionGroups[region] || []
+        return `
+          <section class="region">
+            <div class="region-head">
+              <h2>${region}</h2>
+              <span class="meta">${groups.length} events</span>
+            </div>
+            <div class="grid">
+              ${groups.map((group) => {
+                const e = group[0]
+                return `
+                  <article class="card">
+                    <div class="badges">
+                      ${e.isFree ? '<span class="free">Maksuton / Free</span>' : ''}
+                      ${e.sauna ? `<span class="sauna">${e.priceAdult != null ? '♨ Sauna ' + e.priceAdult + ' €' : '♨ Sauna'}</span>` : ''}
+                      ${e.audienceTag ? `<span class="audience">${e.audienceTag}</span>` : ''}
+                    </div>
+                    <div class="title">${e.title || 'Untitled event'}</div>
+                    ${e.shortDesc ? `<div class="meta shortdesc">💬 ${e.shortDesc}</div>` : ''}
+                    <div class="meta">📍 ${[e.street, e.location].filter(Boolean).join(', ') || 'Unknown location'}</div>
+                    ${e.stationKm != null || e.lauttasaariKm != null ? `<div class="meta station-line">${stationLabel(e)}</div>` : ''}
+                    ${datesLabel(group)}
+                    <div class="meta">🏷️ ${e.category || 'General'}</div>
+                    <div class="links">
+                      <a href="${e.sourceUrl}" target="_blank" rel="noreferrer">Event</a>
+                      <a href="${e.mapsUrl}" target="_blank" rel="noreferrer">Google Maps</a>
+                    </div>
+                  </article>
+                `
+              }).join('')}
+            </div>
+          </section>
+        `
+      }).join('')
+    }
+
+    function setTimeStats() {
+      const last = snapshot.generatedAt ? new Date(snapshot.generatedAt) : null
+      const next = snapshot.nextUpdateAt ? new Date(snapshot.nextUpdateAt) : null
+      document.getElementById('lastUpdate').textContent = last && !Number.isNaN(last) ? last.toLocaleString('fi-FI') : '-'
+      document.getElementById('nextUpdate').textContent = next && !Number.isNaN(next) ? next.toLocaleString('fi-FI') : '-'
+
+      if (countdownTimer) clearInterval(countdownTimer)
+      if (!next || Number.isNaN(next.getTime())) return
+
+      const tick = () => {
+        const ms = next.getTime() - Date.now()
+        if (ms <= 0) {
+          document.getElementById('countdown').textContent = 'Updating soon'
+          return
+        }
+        const h = Math.floor(ms / (1000 * 60 * 60))
+        const m = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60))
+        document.getElementById('countdown').textContent = `${h}h ${m}m`
+      }
+      tick()
+      countdownTimer = setInterval(tick, 30000)
+    }
+
+    async function load() {
+      if (refreshing) return
+      refreshing = true
+      const btn = document.getElementById('refreshNow')
+      if (btn) btn.disabled = true
+      try {
+        const res = await fetch('./events.json', { cache: 'no-store' })
+        const data = await res.json()
+        snapshot = Array.isArray(data) ? { events: data } : data
+        snapshot.events = Array.isArray(snapshot.events) ? snapshot.events : []
+        setTimeStats()
+        render()
+      } catch (err) {
+        document.getElementById('sections').innerHTML = '<div class="empty">Failed to load events snapshot.</div>'
+      } finally {
+        refreshing = false
+        if (btn) btn.disabled = false
+      }
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+      searchTerm = e.target.value || ''
+      render()
+    })
+
+    document.getElementById('regionSelect').addEventListener('change', (e) => {
+      regionFilter = e.target.value
+      render()
+    })
+
+    document.getElementById('stationToggle').addEventListener('click', (e) => {
+      stationOrigin = stationOrigin === 'helsinki' ? 'lauttasaari' : 'helsinki'
+      const btn = e.currentTarget
+      btn.classList.toggle('active', stationOrigin === 'lauttasaari')
+      btn.textContent = stationOrigin === 'lauttasaari' ? 'From Lauttasaari M.' : 'From Helsinki st.'
+      render()
+    })
+
+    document.getElementById('refreshNow').addEventListener('click', () => {
+      load()
+    })
+
+    // Auto-refresh the snapshot every 10 minutes so open tabs stay current
+    refreshTimer = setInterval(load, 10 * 60 * 1000)
+
+    load()
+  </script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rudolf Westerholm — Composer</title>
+<meta name="description" content="Rudolf Westerholm — Finnish composer and music producer. A light, editorial take on the portfolio." />
+<meta property="og:title" content="Rudolf Westerholm — Composer" />
+<meta property="og:description" content="Rudolf Westerholm — Finnish composer and music producer." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://rudolfwesterholm.com/" />
+<link rel="icon" type="image/png" href="/assets/favicon_rudolf.png" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #fbfbfa;
+    --line: #e8e5dd;
+    --ink: #111111;
+    --muted: #666560;
+    --panel: #f5f3ed;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Instrument Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-display { font-family: "Cormorant Garamond", serif; }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .bio-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    background: #f5f3ed;
+    border: 1px solid #e8e5dd;
+    border-radius: 999px;
+    padding: 7px 14px;
+  }
+  .bio-chip-link {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    text-decoration: none;
+  }
+  .bio-chip-link:hover { background: #333; }
+  .nav-link-sh {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    position: relative;
+    padding-bottom: 4px;
+    background: none;
+    border: none;
+    transition: color 160ms ease;
+  }
+  .nav-link-sh:hover { color: var(--ink); }
+  .nav-link-sh.active { color: var(--ink); }
+  .nav-link-sh.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    border-bottom: 1px solid var(--ink);
+  }
+  .work-card { cursor: pointer; text-align: left; background: none; border: none; padding: 0; width: 100%; }
+  .work-card .thumb { overflow: hidden; border-radius: 8px; }
+  .work-card .thumb img { transition: transform 500ms ease; }
+  .work-card:hover .thumb img { transform: scale(1.03); }
+  .audio-shell {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .play-btn {
+    background: var(--ink);
+    border: none;
+    border-radius: 20px;
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 160ms ease;
+  }
+  .play-btn:hover { background: #333; }
+  .track-shell audio { width: 100%; display: block; }
+  audio {
+    height: 38px;
+    border-radius: 8px;
+    color-scheme: light;
+  }
+  .project-card { display: block; text-align: left; width: 100%; }
+  .project-card .pc-thumb { overflow: hidden; border-radius: 8px; aspect-ratio: 4 / 3; position: relative; background: var(--panel); }
+  .project-card .pc-thumb img { transition: transform 500ms ease; width: 100%; height: 100%; object-fit: cover; }
+  .project-card:hover .pc-thumb img { transform: scale(1.03); }
+  .project-card .pc-meta { margin-top: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .project-card .pc-year { font-size: 12px; color: var(--muted); }
+  .project-card .pc-title { font-family: "Cormorant Garamond", serif; font-size: 22px; line-height: 1.2; }
+  .project-card:hover .pc-title { opacity: 0.7; transition: opacity 160ms ease; }
+  .view-all-btn {
+    display: inline-block;
+    margin: 8px auto 0;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #111;
+    border: 1px solid #111;
+    border-radius: 9999px;
+    padding: 14px 32px;
+    transition: background 180ms ease, color 180ms ease;
+  }
+  .view-all-btn:hover { background: #111; color: #fff; }
+  .clients-logos img { height: 56px; width: auto; opacity: 0.85; object-fit: contain; }
+  .clients-logos a { transition: transform 220ms ease, opacity 220ms ease; }
+  .clients-logos a:hover { transform: scale(1.05); opacity: 1; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .reveal { opacity: 0; animation: rise 0.7s ease forwards; }
+  @media (prefers-reduced-motion: reduce) { .reveal { animation: none; opacity: 1; } }
+  @media (max-width: 640px) {
+    nav.shiro-nav { flex-direction: column; gap: 14px; align-items: flex-start; }
+    nav.shiro-nav .shiro-nav-links { flex-wrap: wrap; gap: 14px 20px; }
+    .shiro-featured { flex-direction: column !important; gap: 32px !important; }
+    .shiro-featured > div:first-child { width: 100% !important; height: auto !important; }
+    .audio-shell { flex-direction: column; align-items: stretch; text-align: center; gap: 14px; }
+    .audio-shell .play-btn { align-self: center; }
+    .clients-logos { gap: 28px !important; }
+  }
+  nav.shiro-nav { flex-wrap: wrap; row-gap: 14px; }
+  nav.shiro-nav .shiro-nav-links { flex-wrap: wrap; }
+</style>
+</head>
+<body class="flex flex-col items-start min-h-screen w-full">
+
+<!-- Top navigation -->
+<nav class="shiro-nav bg-[#fbfbfa] flex items-center justify-between px-5 md:px-[80px] py-[32px] relative shrink-0 w-full border-b border-[#e8e5dd]">
+  <a href="/" class="shiro-nav-brand font-semibold leading-normal text-[#111] text-[16px] whitespace-nowrap" style="font-family:'Instrument Sans',sans-serif">RUDOLF WESTERHOLM | COMPOSER</a>
+  <div class="shiro-nav-links flex gap-5 md:gap-[40px] items-center">
+    <a href="/" class="nav-link-sh active">MUSIC</a>
+    <a href="/visuals/" class="nav-link-sh">VISUALS</a>
+    <a href="/projects/" class="nav-link-sh">PROJECTS</a>
+    <a href="/sites/" class="nav-link-sh">SITES</a>
+    <a href="/cv/" class="nav-link-sh">CV</a>
+    <a href="/reach/" class="nav-link-sh">REACH</a>
+    <a href="/nature/" class="nav-link-sh">NATURE SPECTRUM</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="flex flex-col h-[360px] md:h-[480px] items-center justify-center relative shrink-0 w-full">
+  <div aria-hidden="true" class="absolute inset-0 pointer-events-none">
+    <picture>
+      <source srcset="/assets/Rustoga_2023_Promo_small_2.webp" type="image/webp" />
+      <img alt="" class="absolute max-w-none object-cover size-full" width="1280" height="800" loading="eager" decoding="async" src="/assets/Rustoga_2023_Promo_small_2.jpg" />
+    </picture>
+  </div>
+</header>
+
+<main class="flex flex-col items-start w-full">
+
+  <!-- What I've been doing recently -->
+  <section class="bg-[#fbfbfa] flex flex-col gap-[40px] items-start px-5 md:px-[80px] pt-[120px] w-full">
+    <div class="flex flex-col gap-[8px] items-start w-full">
+      <p class="eyebrow">What I've been doing recently</p>
+      <p class="font-display text-[36px] leading-[1.2] m-0">Recent Work</p>
+    </div>
+
+    <div id="recent-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[32px] w-full"></div>
+
+    <div class="w-full flex justify-center mt-[8px]">
+      <a href="/projects/" class="view-all-btn">VIEW ALL PROJECTS &#8594;</a>
+    </div>
+  </section>
+
+  <!-- Short bio -->
+  <section class="bg-[#fbfbfa] flex flex-col gap-[64px] items-start px-5 md:px-[80px] py-[120px] w-full">
+    <p class="font-display text-[36px] leading-[1.2] m-0">Harnessing the feeling in your project musically</p>
+
+    <div class="shiro-featured flex flex-col lg:flex-row gap-[80px] items-start w-full">
+      <div class="rounded-[8px] shadow-[0px_16px_32px_0px_rgba(0,0,0,0.05)] shrink-0 w-full lg:w-[480px] lg:h-[480px] aspect-square relative overflow-hidden">
+        <img alt="Rudolf promo" class="absolute inset-0 max-w-none object-cover rounded-[8px] size-full" src="/assets/rudolf%20for%20image.jpeg" />
+      </div>
+
+      <div class="flex flex-1 flex-col gap-[28px] items-start min-w-0">
+        <p class="font-normal leading-[1.7] text-[#666560] text-[16px] m-0 max-w-[60ch]">
+          Rudolf's compositions tie together world-building, sound design and melodic components. More than 45 music releases and has worked for video game companies, company brand video.
+        </p>
+        <p class="font-normal leading-[1.7] text-[#666560] text-[16px] m-0 max-w-[60ch]">
+          Rudolf Westerholm is a multidisciplinary composer with almost two decades of experience from the fields of music and sound.
+          He is a practising professional in the video game industry and has acquired a Master of Sound degree from Aalto University, Finland with minor studies in Sibelius Academy on Game &amp; [...]
+        </p>
+        <p class="font-normal leading-[1.7] text-[#666560] text-[16px] m-0 max-w-[60ch]">
+          Rudolf's compositions tie together both experimental sound design realms and melodic components, drawing inspiration from utilizing scientific research of cross-disciplinary fields into[...]
+        </p>
+
+        <div class="flex flex-col gap-[20px] w-full">
+          <div>
+            <p class="eyebrow mb-[12px]">Can do and use</p>
+            <div class="flex flex-wrap gap-[10px]">
+              <span class="bio-chip">Wwise</span>
+              <span class="bio-chip">Unreal Engine</span>
+              <span class="bio-chip">Unity</span>
+              <span class="bio-chip">Fmod</span>
+            </div>
+          </div>
+          <div>
+            <p class="eyebrow mb-[12px]">Can play</p>
+            <div class="flex flex-wrap gap-[10px]">
+              <span class="bio-chip">Bass</span>
+              <span class="bio-chip">Vocals</span>
+              <span class="bio-chip">Drums</span>
+              <span class="bio-chip">Keyboard</span>
+              <span class="bio-chip">Lil' guitar</span>
+            </div>
+          </div>
+          <div>
+            <p class="eyebrow mb-[12px]">Can compose</p>
+            <div class="flex flex-wrap gap-[10px] items-center">
+              <span class="text-[15px] text-[#111]">Multiple genres</span>
+              <a href="https://rustoga.bandcamp.com" target="_blank" rel="noreferrer" class="bio-chip bio-chip-link">please have a look at my wares &#8594;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected tracks -->
+  <section class="bg-[#fbfbfa] flex flex-col gap-[40px] items-start px-5 md:px-[80px] pb-[120px] w-full">
+    <p class="eyebrow">Selected Tracks</p>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-[24px] w-full">
+
+      <div class="track-shell">
+        <div class="audio-shell">
+          <button class="play-btn" aria-label="Play Pohjanmaa 1" onclick="document.getElementById('t1').play()">
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M5 4.5L8.5 7L5 9.5V4.5Z" fill="white"/></svg>
+          </button>
+          <div class="flex flex-1 flex-col gap-[4px] items-start min-w-0">
+            <p class="font-semibold leading-normal text-[#111] text-[14px] m-0">Pohjanmaa 1 (Main Theme)</p>
+            <audio id="t1" controls preload="none"><source src="https://dl.dropboxusercontent.com/scl/fi/vks09u0i720hgrq84wf6i/Pohjoismaa_1.wav?rlkey=70o8dm7sqxrpv0ha4mv7t0xph&st=gb4a5tfr" type="audio/wav"></audio>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-shell">
+        <div class="audio-shell">
+          <button class="play-btn" aria-label="Play Space within Power" onclick="document.getElementById('t2').play()">
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M5 4.5L8.5 7L5 9.5V4.5Z" fill="white"/></svg>
+          </button>
+          <div class="flex flex-1 flex-col gap-[4px] items-start min-w-0">
+            <p class="font-semibold leading-normal text-[#111] text-[14px] m-0">Space within Power (Sci-fi)</p>
+            <audio id="t2" controls preload="none"><source src="https://dl.dropboxusercontent.com/scl/fi/uqel62rv2u05i0g2qs3ld/TrailerMusic_Sci-fi_RudolfWesterholm.wav?rlkey=1r6wlivsg8uvhi400rk2y" type="audio/wav"></audio>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-shell">
+        <div class="audio-shell">
+          <button class="play-btn" aria-label="Play RAILO" onclick="document.getElementById('t3').play()">
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M5 4.5L8.5 7L5 9.5V4.5Z" fill="white"/></svg>
+          </button>
+          <div class="flex flex-1 flex-col gap-[4px] items-start min-w-0">
+            <p class="font-semibold leading-normal text-[#111] text-[14px] m-0">RAILO</p>
+            <audio id="t3" controls preload="none"><source src="https://dl.dropboxusercontent.com/scl/fi/kwkjqzsaxub5u1512kjr7/DOOM_1_RAILO.wav?rlkey=0l9e78tz5p2l64ovj1qw7sv8o&st=qcotl924" type="audio/wav"></audio>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-shell">
+        <div class="audio-shell">
+          <button class="play-btn" aria-label="Play Sensory Integration Techno" onclick="document.getElementById('t4').play()">
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M5 4.5L8.5 7L5 9.5V4.5Z" fill="white"/></svg>
+          </button>
+          <div class="flex flex-1 flex-col gap-[4px] items-start min-w-0">
+            <p class="font-semibold leading-normal text-[#111] text-[14px] m-0">Sensory Integration Techno</p>
+            <audio id="t4" controls preload="none"><source src="https://dl.dropboxusercontent.com/scl/fi/pn9fpd6kjhvhp3xy65g35/03_Touch_Rustoga_Feat_Albin_Sensory-Intergration.wav?rlkey=92fbvk9o4" type="audio/wav"></audio>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-shell">
+        <div class="audio-shell">
+          <button class="play-btn" aria-label="Play Stormdivers Menu Song" onclick="document.getElementById('t5').play()">
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M5 4.5L8.5 7L5 9.5V4.5Z" fill="white"/></svg>
+          </button>
+          <div class="flex flex-1 flex-col gap-[4px] items-start min-w-0">
+            <p class="font-semibold leading-normal text-[#111] text-[14px] m-0">Stormdivers Menu Song</p>
+            <audio id="t5" controls preload="none"><source src="https://dl.dropboxusercontent.com/scl/fi/cm4s7b511h2lkys5d7cr4/Stormdivers_menusong_by-rudolf.wav?rlkey=5ja3a9dsk4zcpbzmj78kqcgck" type="audio/wav"></audio>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-shell">
+        <div class="audio-shell">
+          <button class="play-btn" aria-label="Play Choral Reef" onclick="document.getElementById('t6').play()">
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M5 4.5L8.5 7L5 9.5V4.5Z" fill="white"/></svg>
+          </button>
+          <div class="flex flex-1 flex-col gap-[4px] items-start min-w-0">
+            <p class="font-semibold leading-normal text-[#111] text-[14px] m-0">Choral Reef — Ghostestra</p>
+            <audio id="t6" controls preload="none"><source src="https://dl.dropboxusercontent.com/scl/fi/xdwqlidijq0o4vxxqwfyl/5-Choral-Reef.wav?rlkey=i4p2fgu7927tkuumr3s17ssk7" type="audio/wav"></audio>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Trusted by -->
+  <section class="clients-strip w-full bg-white border-t border-b border-[#e8e5dd] py-[80px] md:py-[120px] text-center">
+    <p class="eyebrow" style="color:#666560">Trusted By Clients Like</p>
+    <div class="clients-logos flex flex-wrap items-center justify-center gap-[40px] md:gap-[64px] max-w-[1100px] mx-auto mt-[48px] px-6">
+      <a href="https://yle.fi" target="_blank" rel="noreferrer"><picture><source srcset="/assets/Yle-logo_RGB_valkoinen.webp" type="image/webp" /><img src="/assets/Yle-logo_RGB_valkoinen.png" alt="YLE" style="filter:invert(1)" width="200" height="200" loading="lazy" decoding="async" /></picture></a>
+      <a href="https://vacuumwoodtech.com" target="_blank" rel="noreferrer"><picture><source srcset="/assets/vacuumwoodtech.webp" type="image/webp" /><img src="/assets/vacuumwoodtech.png" alt="Vacuum Wood Tech" width="100" height="71" loading="lazy" decoding="async" /></picture></a>
+      <a href="#" aria-label="Suomen Podcastmedia"><picture><source srcset="/assets/suomenpodcastmedia2.webp" type="image/webp" /><img src="/assets/suomenpodcastmedia2.png" alt="Suomen Podcastmedia" width="164" height="77" loading="lazy" decoding="async" /></picture></a>
+      <a href="#" aria-label="Housemarque"><picture><source srcset="/assets/id4uTWPX4Z_1758545161429.webp" type="image/webp" /><img src="/assets/id4uTWPX4Z_1758545161429.png" alt="Housemarque" width="410" height="95" loading="lazy" decoding="async" /></picture></a>
+      <a href="https://hypeworks.fi" target="_blank" rel="noreferrer"><picture><source srcset="/assets/hypeworks.webp" type="image/webp" /><img src="/assets/hypeworks.jpeg" alt="Hypeworks" width="320" height="240" loading="lazy" decoding="async" /></picture></a>
+      <a href="https://epicmeets.com" target="_blank" rel="noreferrer"><picture><source srcset="/assets/epicmeets-new-logo-small2.webp" type="image/webp" /><img src="/assets/epicmeets-new-logo-small2.png" alt="Epic Meets" width="100" height="29" loading="lazy" decoding="async" /></picture></a>
+      <a href="https://desucon.fi" target="_blank" rel="noreferrer"><picture><source srcset="/assets/desucon2.webp" type="image/webp" /><img src="/assets/desucon2.png" alt="Desucon" width="274" height="46" loading="lazy" decoding="async" /></picture></a>
+    </div>
+    <p class="eyebrow mt-[48px]" style="color:#666560">And Many More</p>
+  </section>
+
+</main>
+
+<footer class="bg-[#fbfbfa] flex items-center justify-between px-5 md:px-[80px] py-[48px] relative shrink-0 w-full border-t border-[#e8e5dd] flex-wrap gap-6">
+  <p class="font-normal leading-normal text-[#666560] text-[12px] whitespace-nowrap m-0">© <span class="copyright-year">2026</span> Rudolf Westerholm. All rights reserved.</p>
+  <div class="flex font-semibold gap-[24px] items-start leading-normal text-[#666560] text-[11px] whitespace-nowrap">
+    <a href="https://open.spotify.com/artist/26OW0tluLWLtMMdszbZlQc" target="_blank" rel="noreferrer" class="hover:text-[#111] transition-colors">SPOTIFY</a>
+    <a href="https://music.apple.com/fi/artist/rustoga/1132754124" target="_blank" rel="noreferrer" class="hover:text-[#111] transition-colors">APPLE MUSIC</a>
+    <a href="https://instagram.com/rustoga" target="_blank" rel="noreferrer" class="hover:text-[#111] transition-colors">INSTAGRAM</a>
+    <a href="https://youtube.com/rustogaMusic" target="_blank" rel="noreferrer" class="hover:text-[#111] transition-colors">YOUTUBE</a>
+  </div>
+</footer>
+
+<script>
+  const RECENT = [
+    { title: "YLE — JapaniEfekti!!", category: "Film & TV", image: "/assets/JapaniEfekti_cover.jpg", link: "/portfolio-item/japaniefekti/" },
+    { title: "Epic Meets", category: "Commercial", image: "/assets/epicmeets-thumbnail.jpeg", link: "/portfolio-item/epic-meets/" },
+    { title: "Vacuum Wood Tech", category: "Commercial", image: "/assets/vacuumwoodtech-thumbnail.jpeg", link: "/portfolio-item/vacuum-wood-tech/" },
+    { title: "Hypeworks — Event Production", category: "Commercial", image: "/assets/hypeworks.jpeg", link: "/portfolio-item/hypeworks/" },
+    { title: "Stormdivers", category: "Gaming", image: "/assets/stormdivers-thumbnail.jpeg", link: "/portfolio-item/stormdivers/" },
+    { title: "Pohjanmaa", category: "Trailers", image: "/assets/pohjanmaa-merisumu.jpg", link: "/portfolio-item/pohjanmaa/" },
+    { title: "Paint On Me", category: "Original Soundtrack", image: "/assets/paint-on-me.jpg", link: "/portfolio-item/paint-on-me/" }
+  ];
+
+  (function () {
+    const grid = document.getElementById('recent-grid');
+    if (!grid) return;
+    grid.innerHTML = RECENT.slice(0, 6).map(p => {
+      const webp = p.image.replace(/\.(jpe?g|png)$/i, '.webp');
+      return `
+      <a class="project-card" href="${p.link}" ${p.link.startsWith('http') ? 'target="_blank" rel="noreferrer"' : ''}>
+        <div class="pc-thumb"><picture><source srcset="${webp}" type="image/webp" /><img alt="${p.title}" src="${p.image}" width="800" height="450" loading="lazy" decoding="async" /></picture></div>
+        <div class="pc-meta"><span class="pc-year">${p.category}</span><span class="pc-title">${p.title}</span></div>
+      </a>`;
+    }).join('');
+  })();
+
+  (function () {
+    var flipLink = document.querySelector('a.nav-link-sh[href="/visuals/"]');
+    if (flipLink) flipLink.addEventListener('click', function () { try { sessionStorage.setItem('shiroThemeFlip', '1'); } catch (e) {} });
+  })();
+
+  document.querySelectorAll(".copyright-year").forEach(function(e){e.textContent=new Date().getFullYear();});
+</script>
+
+</body>
+</html>
