@@ -31,6 +31,12 @@ jobs:
       - name: Build Next.js site
         run: npm run build
 
+      - name: Build Raja Vite app
+        run: |
+          cd raja
+          npm ci
+          node build-patched2.cjs
+
       - name: Copy static folders to out
         run: |
           cp -r keikka out/
@@ -38,7 +44,7 @@ jobs:
           cp -r sauna out/ 2>/dev/null || true
           cp -r rustoga out/ 2>/dev/null || true
           cp -r herkku out/ 2>/dev/null || true
-          cp -r raja out/ 2>/dev/null || true
+          cp -r raja/dist out/raja
           cp -r meteli.html out/meteli 2>/dev/null || true
           cp -r visuals out/ 2>/dev/null || true
           cp -r rustoga.html out/rustoga 2>/dev/null || true

@@ -1,3 +1,0 @@
-/Users/shind/Documents/GitHub/Composer/plugins/GenopatchJuce/build/vst3_helpers/Genopatch/CMakeFiles/vst3_helper.dir
-/Users/shind/Documents/GitHub/Composer/plugins/GenopatchJuce/build/vst3_helpers/Genopatch/CMakeFiles/edit_cache.dir
-/Users/shind/Documents/GitHub/Composer/plugins/GenopatchJuce/build/vst3_helpers/Genopatch/CMakeFiles/rebuild_cache.dir

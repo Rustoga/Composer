@@ -1,7 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/Users/shind/Documents/GitHub/Composer/plugins/GenopatchJuce/build/vst3_helpers/Genopatch/cmake_install.cmake"
-	],
-	"Parallel" : false
-}
