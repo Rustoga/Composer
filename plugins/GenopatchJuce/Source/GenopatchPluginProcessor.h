@@ -193,10 +193,10 @@ public:
     // Start / stop the GA optimisation.
     void startEvolution();
     void stopEvolution();
-    bool isEvolving() const { return ga.isRunning(); }
+    bool isEvolving() const { return ga->isRunning(); }
 
     // Current best result (updated by GA thread).
-    const Individual& bestIndividual() const { return ga.best(); }
+    const Individual& bestIndividual() const { return ga->best(); }
     float bestFitness() const { return bestFitnessValue.load(); }
     int currentGeneration() const { return currentGenValue.load(); }
 

@@ -25,7 +25,7 @@ export function createRajaDoc(): Y.Doc {
   meta.set('schemaVersion', 1);
   meta.set('createdAt', Date.now());
   
-  const rootNode = createNodeYMap(doc, {
+  const rootNode = createNodeYMap({
     id: 'root',
     text: 'RAJA',
     x: 0,

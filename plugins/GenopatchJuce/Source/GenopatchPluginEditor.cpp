@@ -16,10 +16,18 @@ GenopatchAudioProcessorEditor::GenopatchAudioProcessorEditor (GenopatchAudioProc
     loadButton.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff88ffcc));
     loadButton.onClick = [this]()
     {
-        juce::FileChooser chooser ("Select reference audio sample (WAV/AIFF/FLAC, up to 2s)",
-                                   juce::File(), "*.wav;*.aiff;*.aif;*.flac");
-        if (chooser.browseForFileToOpen())
-            audioProcessor.loadReferenceFile (chooser.getResult());
+        // Drag-and-drop an audio file onto the plugin window to load it as reference.
+        // As a fallback, try a default reference location.
+        const juce::File defaultRef = juce::File::getSpecialLocation (juce::File::userMusicDirectory)
+                                          .getChildFile ("Genopatch/reference.wav");
+        if (defaultRef.existsAsFile())
+        {
+            audioProcessor.loadReferenceFile (defaultRef);
+        }
+        else
+        {
+            referenceInfo.setText ("Drag an audio file (.wav/.aiff/.flac) onto the window", juce::dontSendNotification);
+        }
     };
 
     addAndMakeVisible (learnButton);
@@ -58,7 +66,7 @@ GenopatchAudioProcessorEditor::GenopatchAudioProcessorEditor (GenopatchAudioProc
     };
 
     // ---- GA controls ----
-    auto setupSlider = [this] (juce::Slider& s, juce::Label& v, juce::Label& n,
+    auto setupSlider = [this, &apvts] (juce::Slider& s, juce::Label& v, juce::Label& n,
                                const juce::String& name, const juce::String& unit,
                                float min, float max, float interval, float def,
                                const juce::String& paramId,
@@ -113,7 +121,7 @@ GenopatchAudioProcessorEditor::GenopatchAudioProcessorEditor (GenopatchAudioProc
         name.setFont (juce::FontOptions (8.0f, juce::Font::bold));
         name.setColour (juce::Label::textColourId, juce::Colour (0xff00cc66));
         value.setJustificationType (juce::Justification::centred);
-        value.setFont (juce::FontOptions (12.0f, juce::Font::monospaced));
+        value.setFont (juce::FontOptions (12.0f));
         value.setColour (juce::Label::textColourId, juce::Colour (0xff88ffcc));
         addAndMakeVisible (name);
         addAndMakeVisible (value);

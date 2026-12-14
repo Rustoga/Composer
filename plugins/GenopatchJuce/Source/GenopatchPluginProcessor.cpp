@@ -178,22 +178,22 @@ SpectralFeatures extractFeatures (const juce::AudioBuffer<float>& buffer, double
     while (fftSize < n) fftSize <<= 1;
     if (fftSize < 16) fftSize = 16;
 
-    juce::Array<float> real (fftSize, 0.0f), imag (fftSize, 0.0f);
+    std::vector<float> real (fftSize, 0.0f), imag (fftSize, 0.0f);
     for (int i = 0; i < n; ++i)
-        real.set (i, ch[i] * (0.54f - 0.46f * std::cos (2.0f * juce::MathConstants<float>::pi * (float)i / (float)(n - 1))));
+        real[i] = ch[i] * (0.54f - 0.46f * std::cos (2.0f * juce::MathConstants<float>::pi * (float)i / (float)(n - 1)));
 
     fftReal (real, imag);
 
     const int numBins = fftSize / 2 + 1;
     const float nyquist = (float)sampleRate * 0.5f;
 
-    juce::Array<float> mag (numBins, 0.0f);
+    std::vector<float> mag (numBins, 0.0f);
     float totalMag = 0.0f;
     float weightedFreq = 0.0f;
     for (int i = 0; i < numBins; ++i)
     {
         const float m = std::sqrt (real[i] * real[i] + imag[i] * imag[i]);
-        mag.set (i, m);
+        mag[i] = m;
         totalMag += m;
         const float freq = (float)i / (float)(numBins - 1) * nyquist;
         weightedFreq += freq * m;
@@ -251,8 +251,8 @@ float featureDistance (const SpectralFeatures& a, const SpectralFeatures& b)
 // GA implementation
 GenopatchGA::GenopatchGA (int populationSize_, int generations_, float mutationRate_, int elitism_,
                           const SpectralFeatures& target_, float durationSeconds_, double sampleRate_)
-    : populationSize (populationSize_), generations (generations_), mutationRate (mutationRate_),
-      elitism (elitism_), target (target_), durationSeconds (durationSeconds_), sampleRate (sampleRate_)
+    : populationSize (populationSize_), generations (generations_), elitism (elitism_),
+      mutationRate (mutationRate_), target (target_), durationSeconds (durationSeconds_), sampleRate (sampleRate_)
 {}
 
 SynthParams GenopatchGA::randomParams()
@@ -430,7 +430,12 @@ GenopatchAudioProcessor::GenopatchAudioProcessor()
 
 GenopatchAudioProcessor::~GenopatchAudioProcessor()
 {
-    ga.stop();
+    ga->stop();
+}
+
+juce::AudioProcessorEditor* GenopatchAudioProcessor::createEditor()
+{
+    return new GenopatchAudioProcessorEditor (*this);
 }
 
 void GenopatchAudioProcessor::prepareToPlay (double sampleRate, int /*samplesPerBlock*/)
@@ -448,7 +453,7 @@ void GenopatchAudioProcessor::releaseResources() {}
 
 void GenopatchAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
-    const int totalNumChannels = buffer.getTotalNumChannels();
+    const int totalNumChannels = buffer.getNumChannels();
     for (int ch = 0; ch < totalNumChannels; ++ch) buffer.clear (ch, 0, buffer.getNumSamples());
 
     // Read current synth params from APVTS
@@ -528,9 +533,6 @@ void GenopatchAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
 bool GenopatchAudioProcessor::loadReferenceFile (const juce::File& file)
 {
     if (!file.existsAsFile()) return false;
-
-    juce::FileInputStream stream (file);
-    if (!stream.opened()) return false;
 
     juce::AudioFormatManager formatManager;
     formatManager.registerBasicFormats();

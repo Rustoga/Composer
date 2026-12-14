@@ -1,0 +1,48 @@
+{
+  "Name": "Genopatch",
+  "Version": "1.0.0",
+  "Factory Info": {
+    "Vendor": "Composer",
+    "URL": "",
+    "E-Mail": "",
+    "Flags": {
+      "Unicode": true,
+      "Classes Discardable": false,
+      "Component Non Discardable": false,
+    },
+  },
+  "Classes": [
+    {
+      "CID": "ABCDEF019182FAEB474E5020474E5054",
+      "Category": "Audio Module Class",
+      "Name": "Genopatch",
+      "Vendor": "Composer",
+      "Version": "1.0.0",
+      "SDKVersion": "VST 3.8.0",
+      "Sub Categories": [
+        "Instrument",
+        "Synth",
+      ],
+      "Class Flags": 2,
+      "Cardinality": 2147483647,
+      "Snapshots": [
+      ],
+    },
+    {
+      "CID": "ABCDEF011234ABCD474E5020474E5054",
+      "Category": "Component Controller Class",
+      "Name": "Genopatch",
+      "Vendor": "Composer",
+      "Version": "1.0.0",
+      "SDKVersion": "VST 3.8.0",
+      "Sub Categories": [
+        "Instrument",
+        "Synth",
+      ],
+      "Class Flags": 2,
+      "Cardinality": 2147483647,
+      "Snapshots": [
+      ],
+    },
+  ],
+}

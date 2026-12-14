@@ -45,46 +45,31 @@ function App() {
     selectNode(null);
   }, [selectNode]);
   
-  const handleNodeClick = useCallback((nodeId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    selectNode(nodeId);
-    
-    if (e.button === 2) {
-      e.preventDefault();
-      const rect = canvasRef.current?.getBoundingClientRect();
-      if (rect) {
-        setUI({ contextMenu: { x: e.clientX, y: e.clientY, nodeId } });
-      }
-    }
-  }, [selectNode, setUI]);
-  
-  const handleNodeDoubleClick = useCallback((nodeId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    enterNode(nodeId);
-  }, [enterNode]);
-  
-  const handlePanStart = useCallback((e: MouseEvent | TouchEvent) => {
-    if ('button' in e) {
-      if (e.button === 1 || (e.button === 0 && e.altKey)) {
+  // Node interactions handled via CanvasRenderer callbacks
+  const handlePanStart = useCallback((e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    const nativeEvent = e.nativeEvent;
+    if ('button' in nativeEvent) {
+      if (nativeEvent.button === 1 || (nativeEvent.button === 0 && nativeEvent.altKey)) {
         e.preventDefault();
       }
-    } else if ('touches' in e) {
+    } else if ('touches' in nativeEvent) {
       e.preventDefault();
     }
   }, []);
   
-  const handlePanMove = useCallback((e: MouseEvent | TouchEvent) => {
+  const handlePanMove = useCallback((e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    const nativeEvent = e.nativeEvent;
     let clientX: number, clientY: number;
     
-    if ('touches' in e) {
-      if (e.touches.length < 2) return;
-      const touch1 = e.touches[0];
-      const touch2 = e.touches[1];
+    if ('touches' in nativeEvent) {
+      if (nativeEvent.touches.length < 2) return;
+      const touch1 = nativeEvent.touches[0];
+      const touch2 = nativeEvent.touches[1];
       clientX = (touch1.clientX + touch2.clientX) / 2;
       clientY = (touch1.clientY + touch2.clientY) / 2;
     } else {
-      clientX = e.clientX;
-      clientY = e.clientY;
+      clientX = nativeEvent.clientX;
+      clientY = nativeEvent.clientY;
     }
     
     const rect = canvasRef.current?.getBoundingClientRect();
@@ -96,7 +81,7 @@ function App() {
     );
   }, [pan]);
   
-  const handleWheel = useCallback((e: WheelEvent) => {
+  const handleWheel = useCallback((e: React.WheelEvent<HTMLCanvasElement>) => {
     e.preventDefault();
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -169,7 +154,7 @@ function App() {
     };
   }, [handleKeyDown, handleKeyUp]);
   
-  const handleEdit = useCallback((nodeId: string) => {
+  const handleEdit = useCallback((_nodeId: string) => {
     // Would open inline editor
     setUI({ contextMenu: null });
   }, [setUI]);
@@ -179,11 +164,11 @@ function App() {
     setUI({ contextMenu: null });
   }, [deleteNode, setUI]);
   
-  const handleDuplicate = useCallback((nodeId: string) => {
+  const handleDuplicate = useCallback((_nodeId: string) => {
     setUI({ contextMenu: null });
   }, [setUI]);
   
-  const handleRealize = useCallback((nodeId: string) => {
+  const handleRealize = useCallback((_nodeId: string) => {
     setUI({ activeModal: 'realize', contextMenu: null });
   }, [setUI]);
   
@@ -192,7 +177,7 @@ function App() {
     setUI({ contextMenu: null });
   }, [enterNode, setUI]);
   
-  const handleAddChild = useCallback((parentId: string) => {
+  const handleAddChild = useCallback((_parentId: string) => {
     setUI({ contextMenu: null });
   }, [setUI]);
   
@@ -239,8 +224,8 @@ function App() {
       />
       
       <Navigator 
-        viewport={viewport}
-        onNavigate={(x, y) => {
+        _viewport={viewport}
+        _onNavigate={(x: number, y: number) => {
           animateTo({ x, y });
         }}
       />
@@ -254,7 +239,7 @@ function App() {
         onGoRoot={goToRoot}
         onGoUp={exitNode}
         onGoDown={() => {}}
-        onRealize={viewport.selectedId ? () => handleRealize(viewport.selectedId) : () => {}}
+        onRealize={viewport.selectedId ? () => handleRealize(viewport.selectedId!) : () => {}}
         onVoiceRecord={handleVoiceRecord}
         onExport={handleExport}
         onImport={handleImport}
@@ -280,7 +265,7 @@ function App() {
       
       {ui.activeModal === 'realize' && (
         <RealizeModal
-          nodeId={viewport.selectedId || viewport.currentId}
+          nodeId={viewport.selectedId ?? viewport.currentId}
           onClose={() => setUI({ activeModal: null })}
         />
       )}
@@ -307,7 +292,8 @@ function App() {
 }
 
 // Placeholder components - to be implemented
-function Navigator({ viewport, onNavigate }: { viewport: Viewport; onNavigate: (x: number, y: number) => void }) {
+function Navigator({ _viewport, _onNavigate }: { _viewport: Viewport; _onNavigate: (x: number, y: number) => void }) {
+  void _viewport; void _onNavigate;
   return (
     <div className="navigator" style={{ display: 'none' }}>
       {/* Minimap implementation */}
@@ -316,9 +302,9 @@ function Navigator({ viewport, onNavigate }: { viewport: Viewport; onNavigate: (
 }
 
 function Toolbar({ 
-  currentNodeId, 
-  rootNodeId, 
-  selectedNodeId, 
+  _currentNodeId, 
+  _rootNodeId, 
+  _selectedNodeId, 
   canGoUp, 
   canGoDown,
   onGoRoot, 
@@ -332,6 +318,7 @@ function Toolbar({
   onSearch,
   isRecording 
 }: any) {
+  void _currentNodeId; void _rootNodeId; void _selectedNodeId;
   return (
     <div className="toolbar">
       <div className="toolbar-left">
@@ -406,26 +393,26 @@ function Toolbar({
   );
 }
 
-function ContextMenu({ x, y, nodeId, onClose, onEdit, onDelete, onDuplicate, onRealize, onEnter, onAddChild }: any) {
+function ContextMenu({ x, y, nodeId, onClose, _onEdit, onDelete, _onDuplicate, _onRealize, onEnter, _onAddChild }: any) {
   return (
     <div className="context-menu" style={{ left: x, top: y }}>
       <button onClick={() => { onEnter(nodeId); onClose(); }}>Enter</button>
-      <button onClick={() => { onEdit(nodeId); onClose(); }}>Edit</button>
-      <button onClick={() => { onAddChild(nodeId); onClose(); }}>Add Child</button>
-      <button onClick={() => { onDuplicate(nodeId); onClose(); }}>Duplicate</button>
-      <button onClick={() => { onRealize(nodeId); onClose(); }}>Realize</button>
+      <button onClick={() => { _onEdit(nodeId); onClose(); }}>Edit</button>
+      <button onClick={() => { _onAddChild(nodeId); onClose(); }}>Add Child</button>
+      <button onClick={() => { _onDuplicate(nodeId); onClose(); }}>Duplicate</button>
+      <button onClick={() => { _onRealize(nodeId); onClose(); }}>Realize</button>
       <hr />
       <button onClick={() => { onDelete(nodeId); onClose(); }} className="danger">Delete</button>
     </div>
   );
 }
 
-function RealizeModal({ nodeId, onClose }: any) {
+function RealizeModal({ _nodeId, onClose }: any) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <h2>Realize Idea</h2>
-        <p>Node: {nodeId}</p>
+        <p>Node: {_nodeId}</p>
         <button onClick={onClose}>Close</button>
       </div>
     </div>
