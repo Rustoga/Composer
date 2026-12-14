@@ -1,0 +1,14 @@
+{
+  "name": "raja-sync",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "@hocuspocus/server": "^2.13.0",
+    "@hocuspocus/extension-sqlite": "^2.13.0",
+    "@hocuspocus/extension-logger": "^2.13.0"
+  }
+}

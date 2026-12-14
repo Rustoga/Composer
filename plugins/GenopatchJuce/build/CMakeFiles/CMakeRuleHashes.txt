@@ -1,0 +1,6 @@
+# Hashes of file build rules.
+90dd935fbb26075bad98d6eca2903324 CMakeFiles/Genopatch_vst3_helper
+26b9e0313decf27507050d54ef78a3cc Genopatch_artefacts/JuceLibraryCode/Genopatch_AU/PkgInfo
+0b361d8d2a0dcb5ce7f32896b3c6f243 Genopatch_artefacts/JuceLibraryCode/Genopatch_Standalone/PkgInfo
+2e5dc7d47e4c71f324bbff11223d0fc5 Genopatch_artefacts/JuceLibraryCode/Genopatch_VST3/PkgInfo
+cfa65edf806dfc544fa3d2006450cbcc Genopatch_artefacts/JuceLibraryCode/JuceHeader.h

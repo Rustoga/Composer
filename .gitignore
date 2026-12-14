@@ -5,3 +5,10 @@ node_modules
 .env
 .next
 *.log
+out/
+events.json
+logs/
+
+# MemPalace per-project files (issue #185)
+mempalace.yaml
+entities.json
