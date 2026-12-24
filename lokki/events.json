@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-23T21:51:25.572Z",
-  "nextUpdateAt": "2026-12-24T03:00:00.000Z",
+  "generatedAt": "2026-12-24T11:14:05.136Z",
+  "nextUpdateAt": "2026-12-24T16:00:00.000Z",
   "updateSchedule": "Twice daily at 06:00 and 19:00 (Europe/Helsinki)",
   "sources": [
     "https://api.hel.fi/linkedevents/v1/event/"
   ],
-  "total": 1513,
+  "total": 1515,
   "events": [
     {
       "id": "https-api-hel-fi-linkedevents-v1-event-helsinki-agrcye2j2e",
@@ -11624,6 +11624,30 @@
       "lauttasaariWalking": "1 h 43 min"
     },
     {
+      "id": "https-api-hel-fi-linkedevents-v1-event-espoo-le-agrjrspvn4",
+      "title": "Senioreiden hyvinvointipolku +65-vuotiaille, Ison Omenan kirjasto",
+      "date": "2027-02-22T11:00:00.000Z",
+      "location": "Espoo",
+      "street": "Suomenlahdentie 1",
+      "region": "Espoo",
+      "lat": 60.160072,
+      "lon": 24.740192,
+      "category": "General",
+      "source": "Linked Events (MyHelsinki avoin data)",
+      "sourceUrl": "https://tapahtumat.hel.fi/fi/events/espoo_le:agrjrspvn4/",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Suomenlahdentie%201%2C%20Espoo",
+      "shortDesc": "",
+      "audienceTag": "",
+      "isFree": true,
+      "priceAdult": null,
+      "freeProof": "Ilmainen (offer.is_free)",
+      "sauna": false,
+      "stationKm": 11.198813212417033,
+      "stationWalking": "2 h 14 min",
+      "lauttasaariKm": 8.993425415294931,
+      "lauttasaariWalking": "1 h 48 min"
+    },
+    {
       "id": "https-api-hel-fi-linkedevents-v1-event-espoo-le-agrjsaguyi",
       "title": "Saunalahden Sennut eli Saunalahden seniori-ilta",
       "date": "2027-02-22T15:00:00.000Z",
@@ -12798,6 +12822,30 @@
       "stationWalking": "1 h 12 min",
       "lauttasaariKm": 8.569944591847447,
       "lauttasaariWalking": "1 h 43 min"
+    },
+    {
+      "id": "https-api-hel-fi-linkedevents-v1-event-espoo-le-agrjrspusm",
+      "title": "Senioreiden hyvinvointipolku +65-vuotiaille, Ison Omenan kirjasto",
+      "date": "2027-03-01T11:00:00.000Z",
+      "location": "Espoo",
+      "street": "Suomenlahdentie 1",
+      "region": "Espoo",
+      "lat": 60.160072,
+      "lon": 24.740192,
+      "category": "General",
+      "source": "Linked Events (MyHelsinki avoin data)",
+      "sourceUrl": "https://tapahtumat.hel.fi/fi/events/espoo_le:agrjrspusm/",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Suomenlahdentie%201%2C%20Espoo",
+      "shortDesc": "",
+      "audienceTag": "",
+      "isFree": true,
+      "priceAdult": null,
+      "freeProof": "Ilmainen (offer.is_free)",
+      "sauna": false,
+      "stationKm": 11.198813212417033,
+      "stationWalking": "2 h 14 min",
+      "lauttasaariKm": 8.993425415294931,
+      "lauttasaariWalking": "1 h 48 min"
     },
     {
       "id": "https-api-hel-fi-linkedevents-v1-event-espoo-le-agrjsagsvq",
