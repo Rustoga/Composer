@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T21:51:39.868Z",
-  "nextUpdateAt": "2026-12-26T03:00:00.000Z",
+  "generatedAt": "2026-12-26T10:51:25.242Z",
+  "nextUpdateAt": "2026-12-26T16:00:00.000Z",
   "updateSchedule": "Twice daily at 06:00 and 19:00 (Europe/Helsinki)",
   "sources": [
     "https://api.hel.fi/linkedevents/v1/event/"
@@ -4782,6 +4782,30 @@
       "stationWalking": "1 h 32 min",
       "lauttasaariKm": 10.194447844282159,
       "lauttasaariWalking": "2 h 2 min"
+    },
+    {
+      "id": "https-api-hel-fi-linkedevents-v1-event-elo-8942637b-c544-4eb9-b79b-976c0e0a5ec1",
+      "title": "Business Plan and Calculations Training",
+      "date": "2027-01-26T11:00:00.000Z",
+      "location": "Helsinki",
+      "street": "",
+      "region": "Helsinki",
+      "lat": 60.170576,
+      "lon": 24.941486,
+      "category": "Music",
+      "source": "Linked Events (MyHelsinki avoin data)",
+      "sourceUrl": "https://tapahtumat.hel.fi/fi/events/elo:8942637b-c544-4eb9-b79b-976c0e0a5ec1/",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Helsinki",
+      "shortDesc": "",
+      "audienceTag": "",
+      "isFree": true,
+      "priceAdult": null,
+      "freeProof": "Ilmainen (offer.is_free)",
+      "sauna": false,
+      "stationKm": 0.04018802075558552,
+      "stationWalking": "< 1 min",
+      "lauttasaariKm": 2.537119907951905,
+      "lauttasaariWalking": "30 min"
     },
     {
       "id": "https-api-hel-fi-linkedevents-v1-event-helsinki-agrjzosfzq",
@@ -12822,30 +12846,6 @@
       "stationWalking": "1 h 12 min",
       "lauttasaariKm": 8.569944591847447,
       "lauttasaariWalking": "1 h 43 min"
-    },
-    {
-      "id": "https-api-hel-fi-linkedevents-v1-event-espoo-le-agrjrspusm",
-      "title": "Senioreiden hyvinvointipolku +65-vuotiaille, Ison Omenan kirjasto",
-      "date": "2027-03-01T11:00:00.000Z",
-      "location": "Espoo",
-      "street": "Suomenlahdentie 1",
-      "region": "Espoo",
-      "lat": 60.160072,
-      "lon": 24.740192,
-      "category": "General",
-      "source": "Linked Events (MyHelsinki avoin data)",
-      "sourceUrl": "https://tapahtumat.hel.fi/fi/events/espoo_le:agrjrspusm/",
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Suomenlahdentie%201%2C%20Espoo",
-      "shortDesc": "",
-      "audienceTag": "",
-      "isFree": true,
-      "priceAdult": null,
-      "freeProof": "Ilmainen (offer.is_free)",
-      "sauna": false,
-      "stationKm": 11.198813212417033,
-      "stationWalking": "2 h 14 min",
-      "lauttasaariKm": 8.993425415294931,
-      "lauttasaariWalking": "1 h 48 min"
     },
     {
       "id": "https-api-hel-fi-linkedevents-v1-event-espoo-le-agrjsagsvq",
