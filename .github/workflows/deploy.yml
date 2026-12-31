@@ -40,6 +40,7 @@ jobs:
 
       - name: Copy static folders to out
         run: |
+          cp index.html out/index.html
           cp -r keikka out/
           cp -r lokki out/ 2>/dev/null || true
           cp -r sauna out/ 2>/dev/null || true
