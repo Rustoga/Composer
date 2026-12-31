@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keikat – Meteli.net | Rudolf Westerholm</title>
+  <meta name="description" content="Tulevat keikat ja konsertit Meteli.net:stä – metalli, rock, pop ja muu.">
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0a;
+      --card: #111;
+      --card-hover: #1a1a1a;
+      --muted: #888;
+      --line: #2a2a2a;
+      --accent: #fff;
+      --accent-dim: #ccc;
+      --primary: #fff;
+      --primary-hover: #eee;
+      --secondary: transparent;
+      --secondary-border: #444;
+      --secondary-hover: #222;
+    }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      color: #f2f2f2;
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    .meteli-gigs {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.6);
+    }
+    .gigs-header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .gigs-title {
+      margin: 0 0 4px;
+      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .gigs-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .gigs-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .gigs-search { flex: 1; min-width: 200px; }
+    .gigs-search-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #050505;
+      color: #f2f2f2;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .gigs-search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.15); }
+    .gigs-filter { flex-shrink: 0; }
+    .gigs-filter-select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #050505;
+      color: #f2f2f2;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .gigs-filter-select:focus { border-color: var(--accent); }
+    .gigs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .gig-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    .gig-card:hover {
+      transform: translateY(-2px);
+      border-color: #fff;
+      box-shadow: 0 8px 28px rgba(255,255,255,0.12);
+    }
+    .gig-image {
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+    .gig-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .gig-card:hover .gig-image img { transform: scale(1.05); }
+    .gig-content { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .gig-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 11.5px; }
+    .gig-date { color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .gig-type {
+      font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+      border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px;
+      color: var(--accent-dim); background: rgba(255,255,255,0.05);
+    }
+    .gig-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; color: #fff; }
+    .gig-venue { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .gig-venue-name { font-weight: 500; color: #ddd; }
+    .gig-city { color: var(--muted); }
+    .gig-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+    .gig-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; border-radius: 999px; padding: 8px 14px;
+      font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .gig-btn-primary { background: var(--primary); color: #000; border: 1px solid var(--primary); }
+    .gig-btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); box-shadow: 0 0 16px rgba(255,255,255,0.35); }
+    .gig-btn-secondary { background: var(--secondary); color: var(--accent); border: 1px solid var(--secondary-border); }
+    .gig-btn-secondary:hover { background: var(--secondary-hover); border-color: var(--accent); color: #fff; }
+    .gigs-empty { padding: 40px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; background: rgba(10,10,10,0.4); }
+    .gigs-loading, .gigs-error { padding: 40px 20px; text-align: center; color: var(--muted); }
+    .gigs-error { color: #ff6b6b; }
+    .gigs-attribution { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .gigs-attribution a { color: var(--accent-dim); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.15s; }
+    .gigs-attribution a:hover { border-bottom-color: var(--accent-dim); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 640px) {
+      .meteli-gigs { padding: 16px; border-radius: 12px; }
+      .gigs-toolbar { flex-direction: column; align-items: stretch; }
+      .gigs-search { min-width: 0; }
+      .gigs-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="meteli-gigs" class="meteli-gigs" aria-label="Meteli.net keikat">
+      <header class="gigs-header">
+        <h2 class="gigs-title">🎸 Keikat – Meteli.net</h2>
+        <p class="gigs-subtitle" id="gigs-subtitle">Ladataan keikkoja…</p>
+      </header>
+      <div class="gigs-toolbar">
+        <div class="gigs-search">
+          <label for="gigs-search" class="visually-hidden">Hae keikkoja</label>
+          <input id="gigs-search" type="search" placeholder="Hae artistia, paikkaa, kaupunkia…" class="gigs-search-input">
+        </div>
+        <div class="gigs-filter">
+          <label for="gigs-city" class="visually-hidden">Kaupunki</label>
+          <select id="gigs-city" class="gigs-filter-select"><option value="ALL">Kaikki kaupungit</option></select>
+        </div>
+      </div>
+      <div id="gigs-grid" class="gigs-grid"></div>
+      <footer class="gigs-attribution">
+        <p>Keikkatiedot: <a href="https://www.meteli.net" target="_blank" rel="noopener noreferrer">Meteli.net</a></p>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    // Embedded data - replace this with fetch('/meteli-gigs.json') in production
+    const EMBEDDED_DATA = {
+  "generatedAt": "2026-12-10T17:21:19.023Z",
+  "source": "https://www.meteli.net/wp-json/wp/v2/tapahtuma",
+  "total": 45,
+  "events": [
+    {
+      "id": "meteli-27704",
+      "title": "Peruttu! Tomas Ledin (SWE)",
+      "date": "2026-12-10T08:25:56",
+      "venue": "Veikkaus Arena",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/tomas-ledin-swe",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29618",
+      "title": "Mysterium-joulukonsertti: Lumen Valo",
+      "date": "2026-12-10T13:20:57",
+      "venue": "Tuntematon",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/mysterium-lumen-valo",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-27893",
+      "title": "A Night with Queen &#8211; Freddie Mercury 80v: The Miracle",
+      "date": "2026-12-10T13:21:23",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/a-night-with-queen-freddie-mercury-80v-the-miracle-14",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-28661",
+      "title": "Vesala",
+      "date": "2026-12-10T13:21:23",
+      "venue": "Tuntematon",
+      "city": "Tampere",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/vesala-14",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29753",
+      "title": "Kun Joulu Koskettaa: Amadeus Lundberg",
+      "date": "2026-12-10T14:20:46",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/kun-joulu-koskettaa-amadeus-lundberg-2",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29754",
+      "title": "Pyhä Yö -joulukonsertti: Tuomas Miettola, Aaron Ahola, Eemeli Nevalainen",
+      "date": "2026-12-10T14:20:46",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/pyha-yo-joulukonsertti-tuomas-miettola-aaron-ahola-eemeli-nevalainen",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29755",
+      "title": "Kauneimmat Joululaulut: Jyväskylä Sinfonia",
+      "date": "2026-12-10T14:20:57",
+      "venue": "Tuntematon",
+      "city": "Jyväskylä",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/kauneimmat-joululaulut-jyvaskyla-sinfonia-2",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29756",
+      "title": "Club For Five – Jouluna: Club For Five",
+      "date": "2026-12-10T14:20:57",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "Club For Five",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/jouluna-club-for-five-20",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29757",
+      "title": "Joulujuhlat: Osmo Ikonen",
+      "date": "2026-12-10T14:20:57",
+      "venue": "Tuntematon",
+      "city": "Espoo",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/joulujuhlat-osmo-ikonen-4",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29758",
+      "title": "Pyhä Yö -joulukonsertti: Tuomas Miettola, Aaron Ahola, Eemeli Nevalainen",
+      "date": "2026-12-10T14:20:57",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/pyha-yo-joulukonsertti-tuomas-miettola-aaron-ahola-eemeli-nevalainen-2",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29759",
+      "title": "Tervetuloa Joulu!: Kotkan Kantaattikuoro",
+      "date": "2026-12-10T14:21:11",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/tervetuloa-joulu-kotkan-kantaattikuoro",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29760",
+      "title": "Faunien Iltapäivä &#8211; Tanssiva Taikametsä: Tampere Filharmonia",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Tampere",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/faunien-iltapaiva-tanssiva-taikametsa-tampere-filharmonia",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29761",
+      "title": "Joulu: Cantores Minores",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/joulu-cantores-minores",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29762",
+      "title": "Kerran Joulukuun Aikaan: Diandra",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Järvenpää-talo",
+      "city": "Järvenpää",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/kerran-joulukuun-aikaan-diandra-8",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29763",
+      "title": "Suuri Joulukonsertti: Kuhmo Big Band",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/suuri-joulukonsertti-kuhmo-big-band-2",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29764",
+      "title": "Anneli Saariston Joulu",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/anneli-saariston-joulu",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29765",
+      "title": "Joulun Ihanin: Tampere Cappella",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/joulun-ihanin-tampere-cappella",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29766",
+      "title": "Mysterium-joulukonsertti: Lumen Valo",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/mysterium-joulukonsertti-lumen-valo",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29767",
+      "title": "Kerran Joulukuun Aikaan: Diandra",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Järvenpää-talo",
+      "city": "Järvenpää",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/kerran-joulukuun-aikaan-diandra-9",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29768",
+      "title": "Kun Joulu Koskettaa: Amadeus Lundberg",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/kun-joulu-koskettaa-amadeus-lundberg-3",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29769",
+      "title": "Kari Tapio &#8211; Joulun Tarina: Eija Kantola, Eikka Eronen, Juse Venäläinen, Joona Jalkanen, Hänen Orkesterinsa &#038; Jani Jalkanen",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/kari-tapio-joulun-tarina-eija-kantola-eikka-eronen-juse-venalainen-joona-jalkanen-hanen-orkesterinsa-jani-jalkanen",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29770",
+      "title": "Rajaton – Rajaton Joulu",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "Rajaton",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/rajaton-joulu-28",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29771",
+      "title": "Konstan Joulu",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/konstan-joulu-28",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29772",
+      "title": "Helsinki Seriös: Erika Baikoff &#038; Keval Shah",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Tuntematon",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/helsinki-serios-erika-baikoff-keval-shah",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29773",
+      "title": "Club For Five – Jouluna: Club For Five",
+      "date": "2026-12-10T14:21:13",
+      "venue": "Savoy",
+      "city": "Helsinki",
+      "artists": "Club For Five",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/jouluna-club-for-five-21",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29774",
+      "title": "Mysterium-joulukonsertti: Lumen Valo",
+      "date": "2026-12-10T14:21:17",
+      "venue": "Tuntematon",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/mysterium-joulukonsertti-lumen-valo-2",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29775",
+      "title": "Muistojen Joulu: Milana Misic &#038; Teijo Lindström",
+      "date": "2026-12-10T14:21:17",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/muistojen-joulu-milana-misic-teijo-lindstrom-2",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29776",
+      "title": "Club For Five – Jouluna: Club For Five",
+      "date": "2026-12-10T14:21:17",
+      "venue": "Savoy",
+      "city": "Helsinki",
+      "artists": "Club For Five",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/jouluna-club-for-five-22",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29777",
+      "title": "Talvikonsertti: Ylioppilaskunnan Soittajat",
+      "date": "2026-12-10T14:21:17",
+      "venue": "Tuntematon",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/talvikonsertti-ylioppilaskunnan-soittajat",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29778",
+      "title": "Valo: Tapiolan Kuoro",
+      "date": "2026-12-10T14:21:17",
+      "venue": "Töölön kirkko",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/valo-tapiolan-kuoro",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29779",
+      "title": "Laulajien Joulu: Mieskuoro Laulajat",
+      "date": "2026-12-10T14:21:17",
+      "venue": "Tuntematon",
+      "city": "Tampere",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/laulajien-joulu-mieskuoro-laulajat",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29780",
+      "title": "Kerran Joulukuun Aikaan: Diandra",
+      "date": "2026-12-10T14:21:17",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/kerran-joulukuun-aikaan-diandra-10",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29781",
+      "title": "Joulu: Polyteknikkojen Kuoro",
+      "date": "2026-12-10T14:21:20",
+      "venue": "Tuntematon",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/joulu-polyteknikkojen-kuoro-5",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29782",
+      "title": "Hiljaa Oottaa Maa -joulukonsertti: Pasi Flodström",
+      "date": "2026-12-10T14:21:20",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/hiljaa-oottaa-maa-joulukonsertti-pasi-flodstrom",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29783",
+      "title": "Kun Joulu On: Samuli &#038; Venla Edelmann, Marja-Leena Kouki",
+      "date": "2026-12-10T14:21:20",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/kun-joulu-on-samuli-venla-edelmann-marja-leena-kouki-2",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29784",
+      "title": "Rajaton – Joulu: Rajaton",
+      "date": "2026-12-10T14:21:20",
+      "venue": "Järvenpää-talo",
+      "city": "Järvenpää",
+      "artists": "Rajaton",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/joulu-rajaton",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29785",
+      "title": "Akademiska Damkören, Akademiska Sångföreningen – Julkonserter Med Lyran Och Akademen",
+      "date": "2026-12-10T14:21:20",
+      "venue": "Meilahden kirkko",
+      "city": "Helsinki",
+      "artists": "Akademiska Damkören, Akademiska Sångföreningen",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/julkonserter-med-lyran-och-akademen-2",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29786",
+      "title": "Club For Five – Jouluna: Club For Five",
+      "date": "2026-12-10T14:21:20",
+      "venue": "Savoy",
+      "city": "Helsinki",
+      "artists": "Club For Five",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/jouluna-club-for-five-23",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29787",
+      "title": "Ina Forsman – Motown Christmas: Ina Forsman",
+      "date": "2026-12-10T14:21:23",
+      "venue": "TTT Klubi",
+      "city": "Tampere",
+      "artists": "Ina Forsman",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/motown-christmas-ina-forsman",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29788",
+      "title": "Raskasta Joulua – Raskasta Joulua",
+      "date": "2026-12-10T14:21:23",
+      "venue": "Paviljonki",
+      "city": "Jyväskylä",
+      "artists": "Raskasta Joulua",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/raskasta-joulua-22",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29789",
+      "title": "Pyhä Yö -joulukonsertti: Tuomas Miettola, Aaron Ahola, Eemeli Nevalainen",
+      "date": "2026-12-10T14:21:29",
+      "venue": "Töölön kirkko",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/pyha-yo-joulukonsertti-tuomas-miettola-aaron-ahola-eemeli-nevalainen-3",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29790",
+      "title": "30 Seconds To Mars (USA) – Thirty Seconds to Mars (USA)",
+      "date": "2026-12-10T14:35:10",
+      "venue": "Veikkaus Arena",
+      "city": "Helsinki",
+      "artists": "30 Seconds To Mars (USA)",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/thirty-seconds-to-mars-usa",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29791",
+      "title": "Pikipop: Kuusumun Profeetta, Pintandwefall, Ruissalo Amping ym.",
+      "date": "2026-12-10T14:35:17",
+      "venue": "Tuntematon",
+      "city": "Tuntematon",
+      "artists": "",
+      "type": "Festivaali",
+      "eventUrl": "https://www.meteli.net/tapahtuma/pikipop-kuusumun-profeetta-pintandwefall-ruissalo-amping-ym",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29792",
+      "title": "Within Temptation (NLD)",
+      "date": "2026-12-10T14:35:31",
+      "venue": "Veikkaus Arena",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/within-temptation-nld",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    },
+    {
+      "id": "meteli-29793",
+      "title": "Dream Theater (USA)",
+      "date": "2026-12-10T14:35:31",
+      "venue": "Veikkaus Arena",
+      "city": "Helsinki",
+      "artists": "",
+      "type": "Tapahtuma",
+      "eventUrl": "https://www.meteli.net/tapahtuma/dream-theater-usa-2",
+      "imageUrl": null,
+      "price": null,
+      "ticketUrl": null,
+      "source": "meteli.net"
+    }
+  ]
+}
+;
+
+    function formatShortDate(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleString('fi-FI', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderGigs(data) {
+      const subtitle = document.getElementById('gigs-subtitle');
+      const grid = document.getElementById('gigs-grid');
+      const citySelect = document.getElementById('gigs-city');
+      const searchInput = document.getElementById('gigs-search');
+
+      subtitle.textContent = `${data.total} tulevaa keikkaa · Päivitetty ${data.generatedAt ? new Date(data.generatedAt).toLocaleString('fi-FI') : '—'}`;
+
+      const cities = ['ALL', ...new Set(data.events.map(e => e.city).filter(c => c !== 'Tuntematon')).sort()];
+      citySelect.innerHTML = cities.map(c => `<option value="${c}">${c === 'ALL' ? 'Kaikki kaupungit' : c}</option>`).join('');
+
+      let currentFilter = 'ALL';
+      let currentSearch = '';
+
+      function filterAndRender() {
+        const today = new Date(); today.setHours(0,0,0,0);
+        const filtered = data.events.filter(e => {
+          const eventDate = new Date(e.date);
+          if (eventDate < today) return false;
+          if (currentFilter !== 'ALL' && e.city !== currentFilter) return false;
+          if (!currentSearch) return true;
+          const q = currentSearch.toLowerCase();
+          return e.title.toLowerCase().includes(q) || e.venue.toLowerCase().includes(q) || e.city.toLowerCase().includes(q) || e.artists.toLowerCase().includes(q) || e.type.toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="gigs-empty">Ei keikkoja nykyisillä suodattimilla.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(event => `
+          <article class="gig-card">
+            ${event.imageUrl ? `<div class="gig-image"><img src="${event.imageUrl}" alt="" loading="lazy" decoding="async"></div>` : ''}
+            <div class="gig-content">
+              <div class="gig-meta">
+                <time class="gig-date" datetime="${event.date}">${formatShortDate(event.date)}</time>
+                <span class="gig-type">${event.type}</span>
+              </div>
+              <h3 class="gig-title">${event.title}</h3>
+              <div class="gig-venue">
+                <span class="gig-venue-name">${event.venue}</span>
+                ${event.city !== 'Tuntematon' ? `<span class="gig-city">, ${event.city}</span>` : ''}
+              </div>
+              <div class="gig-actions">
+                <a href="${event.eventUrl}" target="_blank" rel="noopener noreferrer" class="gig-btn gig-btn-primary">Tapahtuma</a>
+                ${event.ticketUrl && event.ticketUrl !== event.eventUrl ? `<a href="${event.ticketUrl}" target="_blank" rel="noopener noreferrer" class="gig-btn gig-btn-secondary">Liput</a>` : ''}
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      searchInput.addEventListener('input', (e) => { currentSearch = e.target.value; filterAndRender(); });
+      citySelect.addEventListener('change', (e) => { currentFilter = e.target.value; filterAndRender(); });
+
+      filterAndRender();
+    }
+
+    // Initialize
+    if (EMBEDDED_DATA) {
+      renderGigs(EMBEDDED_DATA);
+    } else {
+      fetch('/meteli-gigs.json', { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('Failed'); return r.json(); })
+        .then(renderGigs)
+        .catch(() => { document.getElementById('gigs-grid').innerHTML = '<div class="gigs-error">Keikkojen lataus epäonnistui</div>'; });
+    }
+  </script>
+</body>
+</html>

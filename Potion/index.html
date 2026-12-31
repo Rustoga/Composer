@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Potion — Album Workspace</title>
+<style>
+body{margin:0;font-family:system-ui;background:#faf9f7;color:#1f2427}body.dark{background:#121212;color:#eee}body.dark .card{border-color:#333;background:#1e1e1e}body.dark input,body.dark textarea,body.dark select{background:#2a2a2a;color:#eee;border-color:#444}body.dark button{background:#2a2a2a;color:#eee;border-color:#444}
+.wrap{max-width:960px;margin:0 auto;padding:24px}
+.card{border:1px solid #ddd;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+img{object-fit:cover;border-radius:6px}
+input,textarea,select{font:inherit;padding:8px;border:1px solid #ddd;border-radius:6px}
+button{cursor:pointer;padding:8px 12px;border:1px solid #ddd;border-radius:6px;background:#fff}
+.primary{background:#1f2427;color:#fff;border:none}
+</style>
+</head><style>
+.side-ripple{position:fixed;top:0;bottom:0;width:120px;pointer-events:none;opacity:.15;z-index:0}
+.side-ripple.left{left:0;background:radial-gradient(circle at 50% 50%,#88a,#0000 70%)}
+.side-ripple.right{right:0;background:radial-gradient(circle at 50% 50%,#a88,#0000 70%)}
+@keyframes ripple{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+.side-ripple{animation:ripple 6s ease-in-out infinite}
+</style>
+<div class="side-ripple left"></div><div class="side-ripple right"></div>
+<body>
+<div class="wrap">
+<h1>Potion — Album Workspace</h1><div id="nextStep" style="margin-bottom:12px;padding:10px;border:1px solid #ddd;border-radius:8px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button id="darkToggle">Toggle Dark Mode</button><button id="exportBtn">Export backup</button><button id="importBtn">Import backup</button><button id="sheetsBtn">Export for Google Sheets</button><button id="syncToggle">Cloud sync</button><input type="file" id="importFile" accept="application/json,.json" style="display:none"></div>
+<div id="syncPanel" style="display:none;margin-bottom:12px;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:13px">
+  <div style="font-weight:600;margin-bottom:6px">Sync everywhere (Supabase magic link)</div>
+  <div id="syncStatus" style="margin-bottom:8px;color:#666">Not connected. Local data stays safe in this browser.</div>
+  <div id="syncSignedOut">
+    <div style="display:grid;gap:6px;margin-bottom:8px">
+      <input id="sbUrl" placeholder="Supabase Project URL (https://xxxx.supabase.co)">
+      <input id="sbKey" placeholder="Supabase anon/publishable key">
+      <input id="sbEmail" placeholder="Your email for sign-in link">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button id="sbSave" class="primary">Save &amp; send magic link</button>
+      <button id="sbHelpBtn">Setup help</button>
+    </div>
+    <details id="sbHelp" style="font-size:12px;color:#555"><summary>One-time setup (minimal)</summary>
+      <ol style="margin:6px 0 0 18px;padding:0">
+        <li>Create a free project at supabase.com.</li>
+        <li>In SQL Editor run:<br><code>create table if not exists potion_data (user_id uuid primary key references auth.users on delete cascade, data jsonb, updated_at timestamptz default now()); alter table potion_data enable row level security; create policy "own" on potion_data for all using (auth.uid()=user_id) with check (auth.uid()=user_id);</code></li>
+        <li>Auth → URL Configuration: add <code>https://rudolfwesterholm.com/Potion/</code> as Site/Redirect URL.</li>
+        <li>Copy Project URL and anon key (Project Settings → API) and paste above.</li>
+      </ol>
+    </details>
+  </div>
+  <div id="syncSignedIn" style="display:none">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="sbSyncNow">Sync now</button><button id="sbSignOut">Sign out</button></div>
+  </div>
+</div>
+<div style="font-size:12px;color:#666;margin-bottom:12px">Saved locally in this browser. Use Export/Import for manual backup, or Cloud sync to access/edit on all your devices.</div>
+<div id="workspace"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const KEY='potion:v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{albums:[],tracks:[]}}catch{return{albums:[],tracks:[]}}}
+function save(st){localStorage.setItem(KEY,JSON.stringify(st));scheduleCloudPush()}
+if(!localStorage.getItem('potion:v1')){localStorage.setItem('potion:v1',JSON.stringify({albums:[
+{id:'nordic',title:'Nordic Folk',status:'upcoming',color:'#6fa8a0',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'jazz',title:'Jazz Album',status:'upcoming',color:'#b08a5a',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'acoustic',title:'Acoustic Album',status:'upcoming',color:'#8a9a6a',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:'metal',title:'Metal Album',status:'upcoming',color:'#7a6a8a',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'sam-metal',title:'Sam Metal',status:'upcoming',color:'#5f6f86',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()}
+],tracks:[
+{id:'n1',albumId:'nordic',title:'Etsi',position:0,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n2',albumId:'nordic',title:'Pohjanmaa (nwc)',position:1,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n3',albumId:'nordic',title:'Rauha',position:2,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n4',albumId:'nordic',title:'Finnish folk tale jam v2 (nwc)',position:3,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n5',albumId:'nordic',title:'Finnish folk tale jam',position:4,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n6',albumId:'nordic',title:'Trailer music base nordic',position:5,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n7',albumId:'nordic',title:'Käärmelaulu',position:6,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n8',albumId:'nordic',title:'Muumi (etsi)',position:7,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n9',albumId:'nordic',title:'Päätä',position:8,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j1',albumId:'jazz',title:'intro',position:0,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j2',albumId:'jazz',title:'Turquoise Tortoise',position:1,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j3',albumId:'jazz',title:'Melting April',position:2,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j4',albumId:'jazz',title:'Valtteri - don’t you want',position:3,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j5',albumId:'jazz',title:'Elia iski - jazz pop',position:4,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j6',albumId:'jazz',title:'Juho pakkasvirta - Nujabes',position:5,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j7',albumId:'jazz',title:'Aaron - Virtue of Water',position:6,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j8',albumId:'jazz',title:'Jami - Poet of Lurius',position:7,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j9',albumId:'jazz',title:'Yukata - citypop',position:8,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j10',albumId:'jazz',title:'Marija - tunnelmallista',position:9,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j11',albumId:'jazz',title:'lähde bpm 148',position:10,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j12',albumId:'jazz',title:'Haxu - LeafFlow',position:11,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a1',albumId:'acoustic',title:'Prologue',position:0,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a2',albumId:'acoustic',title:'Kontakt → Mint Pop',position:1,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a3',albumId:'acoustic',title:'Roselyn ghosts',position:2,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a4',albumId:'acoustic',title:'Syml there’s my love',position:3,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a5',albumId:'acoustic',title:'Keera bmth',position:4,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a6',albumId:'acoustic',title:'You Heal Me',position:5,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a7',albumId:'acoustic',title:'Epilogue',position:6,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'m1',albumId:'metal',title:'Metal Track 1',position:0,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:'m2',albumId:'metal',title:'Metal Track 2',position:1,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:'m3',albumId:'metal',title:'Metal Track 3',position:2,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:'m4',albumId:'metal',title:'Metal Track 4',position:3,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:'m5',albumId:'metal',title:'Metal Track 5',position:4,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:'m6',albumId:'metal',title:'Metal Track 6',position:5,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:'m7',albumId:'metal',title:'Metal Track 7',position:6,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:'m8',albumId:'metal',title:'Metal Track 8',position:7,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm0",albumId:"sam-metal",title:"Intro",position:0,completed:false,notes:"",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm1",albumId:"sam-metal",title:"Amon Epic",position:1,completed:false,notes:"1. Uusi Riffi x 4\n2. Kertsi x 2 Kiertoa\n3. Alkuriffi x 4\n4. Bridge 1:06 x 2\n5. Kertsi x 2\n6. Soolo x 2\n7. Kertsi x 2",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm2",albumId:"sam-metal",title:"Be a Moth",position:2,completed:false,notes:"1. Intro x 2\n2. Säkeistö x 2\n3. Intro x 2\n4. 0.22 laulu lähtee\n5. Bridge takaperin 1/2 Triolipuolitus\n6. Breikki tai filli\n7. Trioli toisinpäin \"motown\"/ Stam1na-hetki\n8. Soolo x 2\n9. Säkeistö x 2\n10. Intro x 2\n11. Uusi Be A Moth Bridge x 2\n12. Kertsi x 2",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm3",albumId:"sam-metal",title:"Abysmal",position:3,completed:false,notes:"- tarttee alun\n- Säkeistö x 2\n- Bridge",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm4",albumId:"sam-metal",title:"Real Death",position:4,completed:false,notes:"- Alku on x 4\n- tyhjä kierto x 4  ri-ki-tikitiki\n- riff kertsi melorgh-yhh\n- säkeistö 1.06\n- lead melodia C-osan tapainen puolitettu\n- sävelaskel ylöspäin variaatio\n- C-Osa\n- kertsiin x 4",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm5",albumId:"sam-metal",title:"Asd asd asd",position:5,completed:false,notes:"- Valmis Nauhoituksia varten, vain riffit pitää blokata\n- valmis nauhoituksia varten",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm6",albumId:"sam-metal",title:"NoMattack",position:6,completed:false,notes:"- intro kertsi alusa\n- säkeistö x 2\n- bridge x 2\n- säkeistö x 2\n- bridge x 2\n- kertsi\n- säkeistövariaatio ilman aksentteja x 2\n- bridge pelkät pohjanuotit\n- kertsi x 4 mistä 2 vikaa on 1/2osa beateilla",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm7",albumId:"sam-metal",title:"Slippery When Death",position:7,completed:false,notes:"- Kertsi x 4 (toka kerta voksut)\n- säkeistö x 4\n- mehustelur x 1\n- säkeistö x 4\n- mehustelur x 2\n- kertsi\n- c-osa x Josh-art + solo\n- tomimehustelu x 2\n- kertsi\n- introriffi loppuun x4",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm8",albumId:"sam-metal",title:"Fuel",position:8,completed:false,notes:"1. Introriffi x 2\n2. Riffi x 4\n3. Välijynkky x 2\n4. Säkeistö x 2\n5. Bridge x 2\n6. Breikki\n7. Kertsi x 4\n8. stoppi-variaatio (Juntta-komppi, mosh part)\n9. Wasp Soolo (Universal klooni)\n10. Välijynkky x 2\n11. Säkeistö x 2\n12. Bridge x 2\n13. Kertsi x 2",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm9",albumId:"sam-metal",title:"Zero G",position:9,completed:false,notes:"1. Alkuriffi x 2\n2. Soolo x 2\n3. Alkuriffi Laululla x 4\n4. Boogeyman x 2\n5. Alkuriffi x 2\n6. Nouseva kertsi x 2\n7. Soolo x 2\n8. Alkuriffi x 2\n9. Alkuriffi x 2\n10. Boogieman x 2\n11. Alkuriffi x 2\n12. Kertsi",links:[],createdAt:Date.now(),updatedAt:Date.now()},{id:"sm10",albumId:"sam-metal",title:"Dissected",position:10,completed:false,notes:"1. Mättöriffi\n2. Breikki\n3. Soolo-kierto\n4. Säkeistö (takapotku)\n5. Riffi-mayhem\n6. Nopea Breikki\n7. Kertsi\n8. C-osa (hevi)\n9. Soolo- kierto\n10. Säkeistö\n11. Riffimayhem\n12. Kertsi",links:[],createdAt:Date.now(),updatedAt:Date.now()}]}));}
+let state=load();
+(function(){
+const seed={albums:[
+{id:'nordic',title:'Nordic Folk',status:'upcoming',color:'#6fa8a0',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'jazz',title:'Jazz Album',status:'upcoming',color:'#b08a5a',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'acoustic',title:'Acoustic Album',status:'upcoming',color:'#8a9a6a',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'metal',title:'Metal Album',status:'upcoming',color:'#7a6a8a',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'sam-metal',title:'Sam Metal',status:'upcoming',color:'#5f6f86',notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()}
+],tracks:[
+{id:'n1',albumId:'nordic',title:'Etsi',position:0,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n2',albumId:'nordic',title:'Pohjanmaa (nwc)',position:1,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n3',albumId:'nordic',title:'Rauha',position:2,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n4',albumId:'nordic',title:'Finnish folk tale jam v2 (nwc)',position:3,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n5',albumId:'nordic',title:'Finnish folk tale jam',position:4,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n6',albumId:'nordic',title:'Trailer music base nordic',position:5,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n7',albumId:'nordic',title:'Käärmelaulu',position:6,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n8',albumId:'nordic',title:'Muumi (etsi)',position:7,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'n9',albumId:'nordic',title:'Päätä',position:8,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j1',albumId:'jazz',title:'intro',position:0,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j2',albumId:'jazz',title:'Turquoise Tortoise',position:1,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j3',albumId:'jazz',title:'Melting April',position:2,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j4',albumId:'jazz',title:'Valtteri - don’t you want',position:3,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j5',albumId:'jazz',title:'Elia iski - jazz pop',position:4,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j6',albumId:'jazz',title:'Juho pakkasvirta - Nujabes',position:5,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j7',albumId:'jazz',title:'Aaron - Virtue of Water',position:6,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j8',albumId:'jazz',title:'Jami - Poet of Lurius',position:7,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j9',albumId:'jazz',title:'Yukata - citypop',position:8,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j10',albumId:'jazz',title:'Marija - tunnelmallista',position:9,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j11',albumId:'jazz',title:'lähde bpm 148',position:10,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'j12',albumId:'jazz',title:'Haxu - LeafFlow',position:11,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a1',albumId:'acoustic',title:'Prologue',position:0,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a2',albumId:'acoustic',title:'Kontakt → Mint Pop',position:1,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a3',albumId:'acoustic',title:'Roselyn ghosts',position:2,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a4',albumId:'acoustic',title:'Syml there’s my love',position:3,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a5',albumId:'acoustic',title:'Keera bmth',position:4,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a6',albumId:'acoustic',title:'You Heal Me',position:5,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'a7',albumId:'acoustic',title:'Epilogue',position:6,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'m1',albumId:'metal',title:'Metal Track 1',position:0,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'m2',albumId:'metal',title:'Metal Track 2',position:1,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'m3',albumId:'metal',title:'Metal Track 3',position:2,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'m4',albumId:'metal',title:'Metal Track 4',position:3,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'m5',albumId:'metal',title:'Metal Track 5',position:4,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'m6',albumId:'metal',title:'Metal Track 6',position:5,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'m7',albumId:'metal',title:'Metal Track 7',position:6,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:'m8',albumId:'metal',title:'Metal Track 8',position:7,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm0",albumId:"sam-metal",title:"Intro",position:0,completed:false,notes:"",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm1",albumId:"sam-metal",title:"Amon Epic",position:1,completed:false,notes:"1. Uusi Riffi x 4\n2. Kertsi x 2 Kiertoa\n3. Alkuriffi x 4\n4. Bridge 1:06 x 2\n5. Kertsi x 2\n6. Soolo x 2\n7. Kertsi x 2",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm2",albumId:"sam-metal",title:"Be a Moth",position:2,completed:false,notes:"1. Intro x 2\n2. Säkeistö x 2\n3. Intro x 2\n4. 0.22 laulu lähtee\n5. Bridge takaperin 1/2 Triolipuolitus\n6. Breikki tai filli\n7. Trioli toisinpäin \"motown\"/ Stam1na-hetki\n8. Soolo x 2\n9. Säkeistö x 2\n10. Intro x 2\n11. Uusi Be A Moth Bridge x 2\n12. Kertsi x 2",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm3",albumId:"sam-metal",title:"Abysmal",position:3,completed:false,notes:"- tarttee alun\n- Säkeistö x 2\n- Bridge",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm4",albumId:"sam-metal",title:"Real Death",position:4,completed:false,notes:"- Alku on x 4\n- tyhjä kierto x 4  ri-ki-tikitiki\n- riff kertsi melorgh-yhh\n- säkeistö 1.06\n- lead melodia C-osan tapainen puolitettu\n- sävelaskel ylöspäin variaatio\n- C-Osa\n- kertsiin x 4",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm5",albumId:"sam-metal",title:"Asd asd asd",position:5,completed:false,notes:"- Valmis Nauhoituksia varten, vain riffit pitää blokata\n- valmis nauhoituksia varten",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm6",albumId:"sam-metal",title:"NoMattack",position:6,completed:false,notes:"- intro kertsi alusa\n- säkeistö x 2\n- bridge x 2\n- säkeistö x 2\n- bridge x 2\n- kertsi\n- säkeistövariaatio ilman aksentteja x 2\n- bridge pelkät pohjanuotit\n- kertsi x 4 mistä 2 vikaa on 1/2osa beateilla",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm7",albumId:"sam-metal",title:"Slippery When Death",position:7,completed:false,notes:"- Kertsi x 4 (toka kerta voksut)\n- säkeistö x 4\n- mehustelur x 1\n- säkeistö x 4\n- mehustelur x 2\n- kertsi\n- c-osa x Josh-art + solo\n- tomimehustelu x 2\n- kertsi\n- introriffi loppuun x4",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm8",albumId:"sam-metal",title:"Fuel",position:8,completed:false,notes:"1. Introriffi x 2\n2. Riffi x 4\n3. Välijynkky x 2\n4. Säkeistö x 2\n5. Bridge x 2\n6. Breikki\n7. Kertsi x 4\n8. stoppi-variaatio (Juntta-komppi, mosh part)\n9. Wasp Soolo (Universal klooni)\n10. Välijynkky x 2\n11. Säkeistö x 2\n12. Bridge x 2\n13. Kertsi x 2",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm9",albumId:"sam-metal",title:"Zero G",position:9,completed:false,notes:"1. Alkuriffi x 2\n2. Soolo x 2\n3. Alkuriffi Laululla x 4\n4. Boogeyman x 2\n5. Alkuriffi x 2\n6. Nouseva kertsi x 2\n7. Soolo x 2\n8. Alkuriffi x 2\n9. Alkuriffi x 2\n10. Boogieman x 2\n11. Alkuriffi x 2\n12. Kertsi",links:[],createdAt:Date.now(),updatedAt:Date.now()},
+{id:"sm10",albumId:"sam-metal",title:"Dissected",position:10,completed:false,notes:"1. Mättöriffi\n2. Breikki\n3. Soolo-kierto\n4. Säkeistö (takapotku)\n5. Riffi-mayhem\n6. Nopea Breikki\n7. Kertsi\n8. C-osa (hevi)\n9. Soolo- kierto\n10. Säkeistö\n11. Riffimayhem\n12. Kertsi",links:[],createdAt:Date.now(),updatedAt:Date.now()}
+]};
+let changed=false;
+seed.albums.forEach(a=>{if(!state.albums.find(x=>x.id===a.id)){state.albums.push(a);changed=true}});
+seed.tracks.forEach(t=>{if(!state.tracks.find(x=>x.id===t.id)){state.tracks.push(t);changed=true}});
+state.albums.forEach(a=>{if(!a.color){a.color=randomAlbumColor();changed=true}});
+if(changed)save(state);
+})();
+
+function albumColor(a){return a&&a.color?a.color:'#8aa0a8'}
+function randomAlbumColor(){const p=['#7aa2b8','#b87a7a','#8ab88a','#b89a7a','#9a7ab8','#7ab8b0','#b87aa0','#a8b87a','#7a8fb8','#b8a27a'];return p[Math.floor(Math.random()*p.length)]}
+const samSeed=[{"id": "sm0", "title": "Intro", "position": 0, "notes": ""}, {"id": "sm1", "title": "Amon Epic", "position": 1, "notes": "1. Uusi Riffi x 4\n2. Kertsi x 2 Kiertoa\n3. Alkuriffi x 4\n4. Bridge 1:06 x 2\n5. Kertsi x 2\n6. Soolo x 2\n7. Kertsi x 2"}, {"id": "sm2", "title": "Be a Moth", "position": 2, "notes": "1. Intro x 2\n2. Säkeistö x 2\n3. Intro x 2\n4. 0.22 laulu lähtee\n5. Bridge takaperin 1/2 Triolipuolitus\n6. Breikki tai filli\n7. Trioli toisinpäin \"motown\"/ Stam1na-hetki\n8. Soolo x 2\n9. Säkeistö x 2\n10. Intro x 2\n11. Uusi Be A Moth Bridge x 2\n12. Kertsi x 2"}, {"id": "sm3", "title": "Abysmal", "position": 3, "notes": "- tarttee alun\n- Säkeistö x 2\n- Bridge"}, {"id": "sm4", "title": "Real Death", "position": 4, "notes": "- Alku on x 4\n- tyhjä kierto x 4  ri-ki-tikitiki\n- riff kertsi melorgh-yhh\n- säkeistö 1.06\n- lead melodia C-osan tapainen puolitettu\n- sävelaskel ylöspäin variaatio\n- C-Osa\n- kertsiin x 4"}, {"id": "sm5", "title": "Asd asd asd", "position": 5, "notes": "- Valmis Nauhoituksia varten, vain riffit pitää blokata\n- valmis nauhoituksia varten"}, {"id": "sm6", "title": "NoMattack", "position": 6, "notes": "- intro kertsi alusa\n- säkeistö x 2\n- bridge x 2\n- säkeistö x 2\n- bridge x 2\n- kertsi\n- säkeistövariaatio ilman aksentteja x 2\n- bridge pelkät pohjanuotit\n- kertsi x 4 mistä 2 vikaa on 1/2osa beateilla"}, {"id": "sm7", "title": "Slippery When Death", "position": 7, "notes": "- Kertsi x 4 (toka kerta voksut)\n- säkeistö x 4\n- mehustelur x 1\n- säkeistö x 4\n- mehustelur x 2\n- kertsi\n- c-osa x Josh-art + solo\n- tomimehustelu x 2\n- kertsi\n- introriffi loppuun x4"}, {"id": "sm8", "title": "Fuel", "position": 8, "notes": "1. Introriffi x 2\n2. Riffi x 4\n3. Välijynkky x 2\n4. Säkeistö x 2\n5. Bridge x 2\n6. Breikki\n7. Kertsi x 4\n8. stoppi-variaatio (Juntta-komppi, mosh part)\n9. Wasp Soolo (Universal klooni)\n10. Välijynkky x 2\n11. Säkeistö x 2\n12. Bridge x 2\n13. Kertsi x 2"}, {"id": "sm9", "title": "Zero G", "position": 9, "notes": "1. Alkuriffi x 2\n2. Soolo x 2\n3. Alkuriffi Laululla x 4\n4. Boogeyman x 2\n5. Alkuriffi x 2\n6. Nouseva kertsi x 2\n7. Soolo x 2\n8. Alkuriffi x 2\n9. Alkuriffi x 2\n10. Boogieman x 2\n11. Alkuriffi x 2\n12. Kertsi"}, {"id": "sm10", "title": "Dissected", "position": 10, "notes": "1. Mättöriffi\n2. Breikki\n3. Soolo-kierto\n4. Säkeistö (takapotku)\n5. Riffi-mayhem\n6. Nopea Breikki\n7. Kertsi\n8. C-osa (hevi)\n9. Soolo- kierto\n10. Säkeistö\n11. Riffimayhem\n12. Kertsi"}];samSeed.forEach(st=>{let t=state.tracks.find(x=>x.id===st.id);if(!t){state.tracks.push({id:st.id,albumId:'sam-metal',title:st.title,position:st.position,completed:false,notes:st.notes,links:[],createdAt:Date.now(),updatedAt:Date.now()});}else{t.albumId='sam-metal';t.title=st.title;t.position=st.position;if(!t.notes)t.notes=st.notes;}});
+function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
+
+const SB_CFG_KEY='potion:sb:config';
+let sb=null, sbUser=null, sbPushTimer=null, sbPushing=false, sbReady=false;
+function loadSbConfig(){try{return JSON.parse(localStorage.getItem(SB_CFG_KEY)||'null')}catch{return null}}
+function saveSbConfig(c){localStorage.setItem(SB_CFG_KEY,JSON.stringify(c))}
+function setSyncStatus(msg){const el=document.getElementById('syncStatus'); if(el) el.textContent=msg}
+function updateSyncUI(){
+  const so=document.getElementById('syncSignedOut'), si=document.getElementById('syncSignedIn');
+  if(so) so.style.display=sbUser?'none':'block';
+  if(si) si.style.display=sbUser?'block':'none';
+}
+function mergeById(localArr, remoteArr){
+  const m={};
+  (localArr||[]).forEach(x=>{if(x&&x.id)m[x.id]=x});
+  (remoteArr||[]).forEach(x=>{if(!x||!x.id)return; const cur=m[x.id]; if(!cur){m[x.id]=x;return} const lu=+cur.updatedAt||0, ru=+x.updatedAt||0; m[x.id]=(ru>=lu)?Object.assign({},cur,x):Object.assign({},x,cur)});
+  return Object.values(m);
+}
+function mergeStores(local, remote){
+  if(!remote||!Array.isArray(remote.albums)||!Array.isArray(remote.tracks)) return local;
+  return {albums:mergeById(local.albums, remote.albums), tracks:mergeById(local.tracks, remote.tracks)};
+}
+function initSb(){
+  const cfg=loadSbConfig();
+  const u=document.getElementById('sbUrl'), k=document.getElementById('sbKey'), e=document.getElementById('sbEmail');
+  if(cfg){ if(u) u.value=cfg.url||''; if(k) k.value=cfg.key||''; if(e) e.value=cfg.email||''; }
+  if(!cfg||!cfg.url||!cfg.key||!window.supabase){ updateSyncUI(); return; }
+  sb=window.supabase.createClient(cfg.url,cfg.key);
+  sb.auth.getSession().then(({data})=>{ sbUser=data&&data.session?data.session.user:null; updateSyncUI(); if(sbUser){ setSyncStatus('Signed in as '+sbUser.email+'. Syncing…'); pullFromCloud(true); } else { setSyncStatus('Configured. Send a magic link to sign in.'); } });
+  sb.auth.onAuthStateChange((_ev,session)=>{ sbUser=session?session.user:null; updateSyncUI(); if(sbUser){ setSyncStatus('Signed in as '+sbUser.email+'.'); pullFromCloud(true); } else setSyncStatus('Signed out.'); });
+}
+async function sendMagicLink(){
+  const url=(document.getElementById('sbUrl')||{}).value.trim();
+  const key=(document.getElementById('sbKey')||{}).value.trim();
+  const email=(document.getElementById('sbEmail')||{}).value.trim();
+  if(!url||!key||!email){ alert('Please enter Project URL, anon key, and email.'); return; }
+  if(!window.supabase){ alert('Sync library not loaded. Reload page.'); return; }
+  saveSbConfig({url,key,email});
+  sb=window.supabase.createClient(url,key);
+  setSyncStatus('Sending magic link…');
+  const {error}=await sb.auth.signInWithOtp({email, options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error){ setSyncStatus('Error: '+error.message); alert(error.message); }
+  else { setSyncStatus('Magic link sent. Check your email and open the link on this device.'); alert('Magic link sent. Check your email.'); }
+}
+async function pullFromCloud(initial){
+  if(!sb||!sbUser) return;
+  setSyncStatus('Syncing…');
+  const {data,error}=await sb.from('potion_data').select('data').eq('user_id',sbUser.id).maybeSingle();
+  if(error){ setSyncStatus('Sync error: '+error.message); return; }
+  if(data&&data.data){
+    state=mergeStores(state,data.data);
+    save(state);
+  } else if(initial){
+    await pushToCloud();
+  }
+  setSyncStatus('Synced. Signed in as '+(sbUser.email||'you')+'.');
+  try{ updateNextStep(); render(); }catch(e){}
+}
+async function pushToCloud(){
+  if(!sb||!sbUser||sbPushing) return;
+  sbPushing=true;
+  try{
+    const payload={user_id:sbUser.id, data:state, updated_at:new Date().toISOString()};
+    const {error}=await sb.from('potion_data').upsert(payload,{onConflict:'user_id'});
+    if(error) setSyncStatus('Cloud save error: '+error.message);
+    else setSyncStatus('Synced. Signed in as '+(sbUser.email||'you')+'.');
+  } finally { sbPushing=false; }
+}
+function scheduleCloudPush(){ if(!sb||!sbUser) return; clearTimeout(sbPushTimer); sbPushTimer=setTimeout(pushToCloud,1500); }
+
+function csvCell(v){
+  const t=(v==null?'':String(v));
+  return '"'+t.replace(/"/g,'""')+'"';
+}
+function exportSheets(){
+  const header=['Album','Color','Status','Release Date','Album Progress','Track #','Track','Completed','Track Notes','Track Links','Album Notes','Marketing & checklist','Credits & budget','Mood board','Release Graphics','Release Description','Release Marketing','Spotify','Bandcamp','Apple Music/iTunes','iCloud/Other','YouTube','Other Link'];
+  const rows=[header];
+  const albums=[...state.albums].sort((a,b)=>{
+    const ac=a.status==='completed'?1:0, bc=b.status==='completed'?1:0;
+    if(ac!==bc) return ac-bc; return (a.title||'').localeCompare(b.title||'');
+  });
+  albums.forEach(a=>{
+    const tracks=state.tracks.filter(t=>t.albumId===a.id).sort((x,y)=>(x.position??0)-(y.position??0));
+    const done=tracks.filter(t=>t.completed).length;
+    const progress=tracks.length?Math.round(done/tracks.length*100)+'% ('+done+'/'+tracks.length+')':'0%';
+    const rl=a.releaseLinks||{};
+    const base=[a.title||'', a.color||'', a.status||'', a.releaseDate||'', progress];
+    const albumFields=[a.notes||'', a.marketing||'', a.credits||'', a.mood||'', a.releaseGraphics||'', a.releaseDescription||'', a.releaseMarketing||'', rl.spotify||'', rl.bandcamp||'', rl.apple||'', rl.icloud||'', rl.youtube||'', rl.other||''];
+    if(!tracks.length){
+      rows.push(base.concat(['','','','', '']).concat(albumFields));
+    } else {
+      tracks.forEach((t,i)=>{
+        const links=(t.links||[]).map(l=>l.url||l.label||'').filter(Boolean).join(' | ');
+        rows.push(base.concat([t.position!=null?t.position+1:i+1, t.title||'', t.completed?'Yes':'No', t.notes||'', links]).concat(albumFields));
+      });
+    }
+  });
+  const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const d=new Date(); const pad=n=>String(n).padStart(2,'0');
+  a.href=url; a.download='potion-google-sheets-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.csv';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+function exportBackup(){
+  const data=JSON.stringify(state,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const d=new Date(); const pad=n=>String(n).padStart(2,'0');
+  a.href=url; a.download='potion-backup-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function mergeImported(imported){
+  if(!imported||!Array.isArray(imported.albums)||!Array.isArray(imported.tracks)) return false;
+  const byId=(arr)=>{const m={};(arr||[]).forEach(x=>{if(x&&x.id)m[x.id]=x});return m};
+  const ma=byId(state.albums), mt=byId(state.tracks);
+  imported.albums.forEach(a=>{if(a&&a.id) ma[a.id]=Object.assign({},ma[a.id]||{},a)});
+  imported.tracks.forEach(t=>{if(t&&t.id) mt[t.id]=Object.assign({},mt[t.id]||{},t)});
+  state.albums=Object.values(ma); state.tracks=Object.values(mt);
+  save(state); return true;
+}
+function importBackupFile(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const imported=JSON.parse(r.result);
+      if(!confirm('Import backup and merge into current data? (Matching items will be updated from backup.)')) return;
+      if(mergeImported(imported)){ updateNextStep(); render(); alert('Backup imported.'); }
+      else alert('Invalid backup file.');
+    }catch(e){ alert('Could not read backup.'); }
+  };
+  r.readAsText(file);
+}
+function updateNextStep(){const el=document.getElementById("nextStep");if(!el)return;const incomplete=[];state.albums.forEach(a=>{const ts=state.tracks.filter(t=>t.albumId===a.id);const done=ts.filter(t=>t.completed).length;if(ts.length&&done<ts.length)incomplete.push(a.title)});el.textContent=incomplete.length?"Next: finish a track in "+incomplete[0]:"All done — create or open an album";}
+function render(){
+  updateNextStep();
+  const w=document.getElementById('workspace');
+  const q=(document.getElementById('q')||{}).value||'';
+  const all=state.albums.filter(a=>a.title.toLowerCase().includes(q.toLowerCase()));
+  const active=all.filter(a=>a.status!=='completed');
+  const done=all.filter(a=>a.status==='completed');
+  const card=a=>{const ts=state.tracks.filter(t=>t.albumId===a.id);const pct=ts.length?Math.round(ts.filter(t=>t.completed).length/ts.length*100):0;const c=albumColor(a);return '<div class="card" style="border-left:6px solid '+c+';background:linear-gradient(90deg,'+c+'22,transparent 30%)"><div style="width:64px;height:64px;background:#eee;border-radius:6px;overflow:hidden">'+(a.image?'<img src="'+a.image+'" style="width:64px;height:64px">':'')+'</div><div style="flex:1"><div style="font-weight:600">'+a.title+'</div><div style="font-size:12px;color:#666">'+a.status+' · '+ts.length+' tracks · '+pct+'%</div></div><button data-open="'+a.id+'">Open</button><button data-del="'+a.id+'">Delete</button></div>';};
+  w.innerHTML='<div style="display:flex;gap:8px;margin-bottom:16px"><input id="q" placeholder="Search" value="'+q+'" style="flex:1"><button id="newAlbum" class="primary">New Album</button></div>'
+    +(all.length?'':'<p>No albums yet.</p>')
+    +active.map(card).join('')
+    +(done.length?'<h3 style="margin-top:20px">Completed</h3>'+done.map(card).join(''):'');
+  document.getElementById('newAlbum').onclick=()=>{state.albums.unshift({id:uid(),title:'Untitled Album',status:'upcoming',color:randomAlbumColor(),notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()});save(state);render()};
+  document.getElementById('q').oninput=render;
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openAlbum(b.dataset.open));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('Delete album and tracks?'))return;const id=b.dataset.del;state.albums=state.albums.filter(a=>a.id!==id);state.tracks=state.tracks.filter(t=>t.albumId!==id);save(state);render()});
+}
+function openAlbum(id){
+  const a=state.albums.find(x=>x.id===id);
+  if(!a.color){a.color=randomAlbumColor();save(state)}
+  const c=albumColor(a);
+  const tracks=state.tracks.filter(t=>t.albumId===id).sort((x,y)=>x.position-y.position);
+  const pct=tracks.length?Math.round(tracks.filter(t=>t.completed).length/tracks.length*100):0;
+  const rl=a.releaseLinks||{};
+  document.getElementById('workspace').innerHTML='<button id="back">← Back</button>'
+    +'<div style="height:8px;border-radius:8px;background:'+c+';margin:8px 0"></div>'
+    +'<input id="title" value="'+a.title+'" style="font-size:28px;font-weight:700;border:none;width:100%;margin:8px 0;background:transparent;color:inherit">'
+    +'<div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><select id="status"><option>upcoming</option><option>in-progress</option><option>completed</option><option>archived</option></select><input type="date" id="date" value="'+(a.releaseDate||'')+'"><input id="img" placeholder="Image URL" value="'+(a.image||'')+'" style="flex:1"></div>'
+    +(a.image?'<img src="'+a.image+'" style="max-width:240px;border-radius:8px" onerror="this.style.display=\'none\'">':'')
+    +'<textarea id="notes" placeholder="Album notes" style="width:100%;min-height:80px;margin:8px 0">'+(a.notes||'')+'</textarea>'
+    +'<details style="margin:8px 0"><summary>Marketing & checklist</summary><textarea id="marketing" placeholder="Social posts, press, playlist pitching..." style="width:100%;min-height:60px;margin-top:6px">'+(a.marketing||'')+'</textarea></details>'
+    +'<details style="margin:8px 0"><summary>Credits & budget</summary><textarea id="credits" placeholder="Collaborators, budget notes..." style="width:100%;min-height:60px;margin-top:6px">'+(a.credits||'')+'</textarea></details>'
+    +'<details style="margin:8px 0"><summary>Mood board (image URLs, comma separated)</summary><textarea id="mood" placeholder="https://..." style="width:100%;min-height:60px;margin-top:6px">'+(a.mood||'')+'</textarea></details>'
+    +'<h3>Tracks — '+pct+'%</h3><button id="addTrack" class="primary">Add Track</button>'
+    +tracks.map(t=>'<div class="card" style="flex-direction:column;align-items:stretch;border-left:4px solid '+c+'"><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" '+(t.completed?'checked':'')+' data-tc="'+t.id+'"><input value="'+t.title+'" data-tt="'+t.id+'" style="flex:1;font-weight:600"><button data-up="'+t.id+'">↑</button><button data-down="'+t.id+'">↓</button><button data-tdel="'+t.id+'">✕</button></div><textarea data-tn="'+t.id+'" placeholder="Notes/lyrics" style="width:100%;min-height:60px;margin-top:8px">'+(t.notes||'')+'</textarea><div style="margin-top:6px"><button data-link="'+t.id+'">+ Link</button>'+(t.links||[]).map(l=>'<a href="'+l.url+'" target="_blank" style="margin-left:8px">'+l.url+'</a>').join('')+'</div></div>').join('')
+    +'<div style="margin-top:12px"><button id="albumLink">+ Album Link</button>'+(a.links||[]).map(l=>'<a href="'+l.url+'" target="_blank" style="margin-left:8px">'+l.url+'</a>').join('')+'</div>'
+    +'<div style="margin-top:20px;padding:12px;border:1px solid #ddd;border-radius:8px"><div style="font-weight:600;margin-bottom:8px">Release / marketing kit</div>'
+    +(a.status==='completed'?'<button id="kitBtn" class="primary">Open marketing kit</button>':'<div style="font-size:13px;color:#666">Mark album as completed to prepare release materials.</div>')
+    +'<div id="kit" style="display:none;margin-top:10px">'
+    +'<label>Graphics / artwork links (Dropbox, drive, etc.)<textarea id="kitGraphics" style="width:100%;min-height:50px;margin:4px 0 8px">'+(a.releaseGraphics||'')+'</textarea></label>'
+    +'<label>Release description<textarea id="kitDesc" style="width:100%;min-height:50px;margin:4px 0 8px">'+(a.releaseDescription||'')+'</textarea></label>'
+    +'<label>Marketing materials<textarea id="kitMkt" style="width:100%;min-height:50px;margin:4px 0 8px">'+(a.releaseMarketing||'')+'</textarea></label>'
+    +'<div style="display:grid;grid-template-columns:1fr;gap:6px">'
+    +'<input id="rl_spotify" placeholder="Spotify link" value="'+(rl.spotify||'')+'">'
+    +'<input id="rl_bandcamp" placeholder="Bandcamp link" value="'+(rl.bandcamp||'')+'">'
+    +'<input id="rl_apple" placeholder="Apple Music / iTunes link" value="'+(rl.apple||'')+'">'
+    +'<input id="rl_icloud" placeholder="iCloud / other link" value="'+(rl.icloud||'')+'">'
+    +'<input id="rl_youtube" placeholder="YouTube link" value="'+(rl.youtube||'')+'">'
+    +'<input id="rl_other" placeholder="Other link (website, Linktree, etc.)" value="'+(rl.other||'')+'"></div>'
+    +'<div style="margin-top:8px;font-size:13px;color:#666">Links: '+[['spotify',rl.spotify],['bandcamp',rl.bandcamp],['apple',rl.apple],['icloud',rl.icloud],['youtube',rl.youtube],['other',rl.other]].filter(x=>x[1]).map(x=>'<a href="'+x[1]+'" target="_blank" style="margin-right:8px">'+x[0]+'</a>').join('')+'</div>'
+    +'</div></div>';
+  document.getElementById('back').onclick=render;
+  document.getElementById('title').onchange=e=>{a.title=e.target.value;a.updatedAt=Date.now();save(state)};
+  document.getElementById('status').value=a.status;
+  document.getElementById('status').onchange=e=>{a.status=e.target.value;a.updatedAt=Date.now();save(state);openAlbum(id)};
+  document.getElementById('date').onchange=e=>{a.releaseDate=e.target.value;a.updatedAt=Date.now();save(state)};
+  document.getElementById('img').onchange=e=>{a.image=e.target.value;a.updatedAt=Date.now();save(state);openAlbum(id)};
+  document.getElementById('notes').onchange=e=>{a.notes=e.target.value;a.updatedAt=Date.now();save(state)};
+  document.getElementById('marketing').onchange=e=>{a.marketing=e.target.value;a.updatedAt=Date.now();save(state)};
+  document.getElementById('credits').onchange=e=>{a.credits=e.target.value;a.updatedAt=Date.now();save(state)};
+  document.getElementById('mood').onchange=e=>{a.mood=e.target.value;a.updatedAt=Date.now();save(state)};
+  document.getElementById('addTrack').onclick=()=>{const t={id:uid(),albumId:id,title:'New Track',position:tracks.length,completed:false,notes:'',links:[],createdAt:Date.now(),updatedAt:Date.now()};state.tracks.push(t);save(state);openAlbum(id)};
+  document.querySelectorAll('[data-tc]').forEach(c=>c.onchange=e=>{const t=state.tracks.find(x=>x.id===c.dataset.tc);t.completed=e.target.checked;t.updatedAt=Date.now();save(state);openAlbum(id)});
+  document.querySelectorAll('[data-tt]').forEach(i=>i.onchange=e=>{const t=state.tracks.find(x=>x.id===i.dataset.tt);t.title=e.target.value;t.updatedAt=Date.now();save(state)});
+  document.querySelectorAll('[data-tn]').forEach(ta=>ta.onchange=e=>{const t=state.tracks.find(x=>x.id===ta.dataset.tn);t.notes=e.target.value;t.updatedAt=Date.now();save(state)});
+  document.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{if(!confirm('Delete track?'))return;state.tracks=state.tracks.filter(t=>t.id!==b.dataset.tdel);save(state);openAlbum(id)});
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>moveTrack(id,b.dataset.up,-1));
+  document.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>moveTrack(id,b.dataset.down,1));
+  document.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>{const url=prompt('Link URL');if(!url)return;const t=state.tracks.find(x=>x.id===b.dataset.link);t.links.push({id:uid(),url,label:url});t.updatedAt=Date.now();save(state);openAlbum(id)});
+  document.getElementById('albumLink').onclick=()=>{const url=prompt('Album link URL');if(!url)return;a.links.push({id:uid(),url,label:url});a.updatedAt=Date.now();save(state);openAlbum(id)};
+  const kb=document.getElementById('kitBtn'); if(kb) kb.onclick=()=>{const k=document.getElementById('kit');k.style.display=k.style.display==='none'?'block':'none'};
+  ['kitGraphics','kitDesc','kitMkt'].forEach(fid=>{const el=document.getElementById(fid);if(!el)return;el.onchange=e=>{if(fid==='kitGraphics')a.releaseGraphics=e.target.value; if(fid==='kitDesc')a.releaseDescription=e.target.value; if(fid==='kitMkt')a.releaseMarketing=e.target.value; a.updatedAt=Date.now();save(state)}});
+  [['rl_spotify','spotify'],['rl_bandcamp','bandcamp'],['rl_apple','apple'],['rl_icloud','icloud'],['rl_youtube','youtube'],['rl_other','other']].forEach(([fid,key])=>{const el=document.getElementById(fid);if(!el)return;el.onchange=e=>{a.releaseLinks=a.releaseLinks||{};a.releaseLinks[key]=e.target.value;a.updatedAt=Date.now();save(state);openAlbum(id)}});
+}
+function moveTrack(albumId,tid,dir){
+  const tracks=state.tracks.filter(t=>t.albumId===albumId).sort((a,b)=>a.position-b.position);
+  const idx=tracks.findIndex(t=>t.id===tid);const ni=idx+dir;
+  if(ni<0||ni>=tracks.length)return;
+  const other=tracks[ni];
+  const t1=state.tracks.find(t=>t.id===tid);const t2=state.tracks.find(t=>t.id===other.id);
+  const p1=t1.position;t1.position=t2.position;t2.position=p1;
+  t1.updatedAt=Date.now();t2.updatedAt=Date.now();save(state);openAlbum(albumId);
+}
+const st=document.getElementById('syncToggle'), sp=document.getElementById('syncPanel'); if(st&&sp) st.onclick=()=>{sp.style.display=sp.style.display==='none'?'block':'none'};
+const shb=document.getElementById('sbHelpBtn'), sh=document.getElementById('sbHelp'); if(shb&&sh) shb.onclick=()=>{sh.open=!sh.open};
+const sbs=document.getElementById('sbSave'); if(sbs) sbs.onclick=sendMagicLink;
+const sbn=document.getElementById('sbSyncNow'); if(sbn) sbn.onclick=()=>pullFromCloud(false);
+const sbo=document.getElementById('sbSignOut'); if(sbo) sbo.onclick=async()=>{if(sb){await sb.auth.signOut()} sbUser=null; updateSyncUI(); setSyncStatus('Signed out.');};
+initSb();
+document.getElementById("darkToggle").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("potion:dark",document.body.classList.contains("dark"))};const eb=document.getElementById('exportBtn'); if(eb) eb.onclick=exportBackup;const sbt=document.getElementById('sheetsBtn'); if(sbt) sbt.onclick=exportSheets;const ib=document.getElementById('importBtn'), fi=document.getElementById('importFile');if(ib&&fi){ib.onclick=()=>fi.click(); fi.onchange=e=>{const f=e.target.files&&e.target.files[0]; if(f) importBackupFile(f); fi.value='';};}if(localStorage.getItem("potion:dark")==="true")document.body.classList.add("dark");
+updateNextStep();
+render();
+</script>
+</body>
+</html>
