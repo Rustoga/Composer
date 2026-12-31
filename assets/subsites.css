@@ -154,6 +154,36 @@ body.site-page {
 .projects-page .proj-card .pc-title { font-size: 22px; line-height: 1.2; }
 .projects-page .proj-card .pc-meta > span:last-child { color: #666560; font-size: 14px; line-height: 1.5; }
 
+.sites-page header > p:not(.eyebrow) {
+  max-width: 60ch;
+  margin: 12px 0 0;
+  color: #666560;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.sites-page main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 0 80px 120px;
+}
+
+.sites-page main > .grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  width: 100%;
+}
+
+.sites-page .site-card { display: block; width: 100%; color: inherit; text-align: left; }
+.sites-page .site-card .sc-thumb { width: 100%; }
+.sites-page .site-card .sc-visual { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sites-page .site-card .sc-meta { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+.sites-page .site-card .sc-title { font-size: 22px; line-height: 1.2; }
+.sites-page .site-card .sc-desc { margin-top: 6px; color: #666560; font-size: 13.5px; line-height: 1.55; }
+
 .cv-page main {
   width: 100%;
   padding: 40px 80px 120px;
@@ -180,12 +210,14 @@ body.site-page {
 @media (min-width: 640px) {
   .projects-page main > .grid,
   .projects-page main > div > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sites-page main > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .reach-page form > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 1024px) {
   .projects-page main > .grid,
   .projects-page main > div > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sites-page main > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 640px) {
@@ -197,6 +229,7 @@ body.site-page {
   .site-page footer { align-items: flex-start; flex-direction: column; padding: 40px 20px; }
   .projects-page main { padding: 0 20px 80px; }
   .projects-page main > div + div { margin-top: 80px; }
+  .sites-page main { padding: 0 20px 80px; }
   .cv-page main { padding: 24px 20px 80px; }
   .reach-page main { padding: 32px 20px 80px; }
 }

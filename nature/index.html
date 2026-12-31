@@ -385,7 +385,7 @@
       var t = i / 255;
       // Find surrounding anchors
       var k = 0;
-      while(k < stops.length - 1 && stops[k+1][0] <= t) k++;
+      while(k < stops.length - 1 && stops[k+1][0] < t) k++;
       var t0 = stops[k][0], t1 = stops[k+1][0];
       var c0 = stops[k][1], c1 = stops[k+1][1];
       var u = (t - t0) / (t1 - t0);

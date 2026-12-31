@@ -43,6 +43,7 @@ jobs:
           cp index.html out/index.html
           cp -r assets out/
           cp -r projects portfolio-item cv reach out/
+          cp -r nature sites Potion mokki arts out/
           cp shiro-nav.css out/
           cp -r keikka out/
           cp -r lokki out/ 2>/dev/null || true
