@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T22:30:43.020Z",
-  "nextUpdateAt": "2027-01-01T03:00:00.000Z",
+  "generatedAt": "2027-01-01T12:15:32.718Z",
+  "nextUpdateAt": "2027-01-01T16:00:00.000Z",
   "updateSchedule": "Twice daily at 06:00 and 19:00 (Europe/Helsinki)",
   "sources": [
     "https://api.hel.fi/linkedevents/v1/event/"
   ],
-  "total": 1471,
+  "total": 1474,
   "events": [
     {
       "id": "https-api-hel-fi-linkedevents-v1-event-helsinki-agrmn63t5e",
@@ -6152,6 +6152,30 @@
       "lauttasaariWalking": "1 h 3 min"
     },
     {
+      "id": "https-api-hel-fi-linkedevents-v1-event-elo-40da18aa-c255-42f2-bc00-b3f9cb1f2ce3",
+      "title": "Kevytyrittäjyysinfo",
+      "date": "2027-01-27T11:00:00.000Z",
+      "location": "Helsinki",
+      "street": "",
+      "region": "Helsinki",
+      "lat": 60.170576,
+      "lon": 24.941486,
+      "category": "General",
+      "source": "Linked Events (MyHelsinki avoin data)",
+      "sourceUrl": "https://tapahtumat.hel.fi/fi/events/elo:40da18aa-c255-42f2-bc00-b3f9cb1f2ce3/",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Helsinki",
+      "shortDesc": "",
+      "audienceTag": "",
+      "isFree": true,
+      "priceAdult": null,
+      "freeProof": "Ilmainen (offer.is_free)",
+      "sauna": false,
+      "stationKm": 0.04018802075558552,
+      "stationWalking": "< 1 min",
+      "lauttasaariKm": 2.537119907951905,
+      "lauttasaariWalking": "30 min"
+    },
+    {
       "id": "https-api-hel-fi-linkedevents-v1-event-helsinki-agrfmktuua",
       "title": "KesäDuuni 2027",
       "date": "2027-01-27T11:00:00.000Z",
@@ -9176,6 +9200,30 @@
       "lauttasaariWalking": "2 h 9 min"
     },
     {
+      "id": "https-api-hel-fi-linkedevents-v1-event-helsinki-agrj27qeeu",
+      "title": "Pihapuuhat",
+      "date": "2027-02-08T08:00:00.000Z",
+      "location": "Helsinki",
+      "street": "Strömberginpolku 5",
+      "region": "Helsinki",
+      "lat": 60.21832,
+      "lon": 24.86908,
+      "category": "Outdoors",
+      "source": "Linked Events (MyHelsinki avoin data)",
+      "sourceUrl": "https://tapahtumat.hel.fi/fi/events/helsinki:agrj27qeeu/",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Str%C3%B6mberginpolku%205%2C%20Helsinki",
+      "shortDesc": "",
+      "audienceTag": "",
+      "isFree": true,
+      "priceAdult": null,
+      "freeProof": "Ilmainen (offer.is_free)",
+      "sauna": false,
+      "stationKm": 6.615080159560979,
+      "stationWalking": "1 h 19 min",
+      "lauttasaariKm": 6.917155955596897,
+      "lauttasaariWalking": "1 h 23 min"
+    },
+    {
       "id": "https-api-hel-fi-linkedevents-v1-event-helsinki-agrkfiw2ta",
       "title": "Liekki-keskusteluryhmä Kontula",
       "date": "2027-02-08T10:30:00.000Z",
@@ -10734,6 +10782,30 @@
       "stationWalking": "2 h 16 min",
       "lauttasaariKm": 13.810870988005945,
       "lauttasaariWalking": "2 h 46 min"
+    },
+    {
+      "id": "https-api-hel-fi-linkedevents-v1-event-helsinki-agrj27qffe",
+      "title": "Pihapuuhat",
+      "date": "2027-02-15T08:00:00.000Z",
+      "location": "Helsinki",
+      "street": "Strömberginpolku 5",
+      "region": "Helsinki",
+      "lat": 60.21832,
+      "lon": 24.86908,
+      "category": "Outdoors",
+      "source": "Linked Events (MyHelsinki avoin data)",
+      "sourceUrl": "https://tapahtumat.hel.fi/fi/events/helsinki:agrj27qffe/",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Str%C3%B6mberginpolku%205%2C%20Helsinki",
+      "shortDesc": "",
+      "audienceTag": "",
+      "isFree": true,
+      "priceAdult": null,
+      "freeProof": "Ilmainen (offer.is_free)",
+      "sauna": false,
+      "stationKm": 6.615080159560979,
+      "stationWalking": "1 h 19 min",
+      "lauttasaariKm": 6.917155955596897,
+      "lauttasaariWalking": "1 h 23 min"
     },
     {
       "id": "https-api-hel-fi-linkedevents-v1-event-helsinki-agrkfiw3dy",
